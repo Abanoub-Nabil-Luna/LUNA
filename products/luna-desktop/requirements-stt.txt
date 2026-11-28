@@ -1,0 +1,2 @@
+# Optional CPU/int8 local speech-to-text. LUNA does not download model weights.
+faster-whisper>=1.1,<2

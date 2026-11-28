@@ -1,0 +1,44 @@
+feature,area,priority,original,clone,notes
+Global hotkey opens a quick-ask input,presence,must,yes,no,AYO: Alt+Shift+S. LUNA service only; the input box itself is UI track
+Task status states (working / needs you / done),tasks,must,yes,no,AYO task dock; LUNA needs a full state machine
+Stop a running task at any time,tasks,must,yes,no,AYO: Esc
+Ask approval before send / pay / delete,safety,must,yes,no,
+Never type or expose a password,safety,must,yes,no,
+Permission request with action preview and allow/deny,safety,must,no,no,LUNA brief requirement; AYO only says it asks
+Action history / audit log,safety,must,no,no,LUNA brief requirement
+Pause or disable everything at once (privacy / incognito),privacy,must,yes,no,
+Incognito blocks memory and screen looks and saved chat,privacy,must,yes,no,Does not erase existing data
+Gaming mode stops proactive and timed screen looks,privacy,should,yes,no,
+Active window title and app context,perception,must,yes,no,
+Read UI text through accessibility APIs,perception,must,yes,no,
+Layered perception router (cheapest layer first),perception,must,no,no,LUNA brief requirement
+Screenshot goes to vision model only when needed,perception,must,yes,no,
+Crop a screen region and ask about it,perception,should,yes,no,
+Hover point context,perception,could,yes,no,
+Explain an on-screen error,perception,should,yes,no,
+Open and switch apps and windows,control,must,yes,no,
+Keyboard and mouse control,control,must,yes,no,
+Verify an action's result before reporting success,control,must,no,no,LUNA brief requirement
+File and folder operations,control,must,yes,no,
+Multi-browser control (Chrome Edge Firefox Brave),browser,must,no,no,AYO browser behavior not documented; LUNA brief requirement
+Remember a fact on request,memory,must,yes,no,
+View edit and delete memories,memory,must,yes,no,
+Memory tiers (active / core / recent / archive),memory,should,yes,no,
+Memory graph data for Lore Web,memory,should,yes,no,Data model only
+Memory search incl. Arabic,memory,must,no,no,LUNA brief requirement
+Memory export and backup,memory,should,no,no,LUNA brief requirement
+Short-term context separate from persistent memory,memory,must,no,no,LUNA brief requirement
+Proactive suggestions (opt-in with interval),proactive,should,yes,no,
+One suggestion at a time with Do it / Not now,proactive,should,yes,no,
+Explain why a suggestion appeared,proactive,should,no,no,LUNA brief requirement
+Wake word (local),voice,should,yes,no,Blocked: model license + mic consent
+Egyptian Arabic speech and voice,voice,must,no,no,AYO is English-only; needs own test set (05B)
+Chat with PDF / Word / spreadsheet files,files,should,yes,no,
+Web search with sources,research,should,yes,no,
+Routines (Your Usual),workspace,could,yes,no,
+Notes tasks reminders,workspace,could,yes,no,
+Gmail inbox awareness,integrations,skip,yes,skip,Needs explicit approval and OAuth scope review
+Themes and visual styling,ui,skip,yes,skip,UI track (ChatGPT)
+Lore Web 3D rendering,ui,skip,yes,skip,UI track (ChatGPT)
+Credits and billing,billing,skip,yes,skip,No paid services without approval
+Weather greeting,misc,skip,yes,skip,Low value

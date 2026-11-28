@@ -1,0 +1,2 @@
+# Optional wake-word inference runtime; a custom Arabic LUNA model is not included.
+openwakeword>=0.6,<1

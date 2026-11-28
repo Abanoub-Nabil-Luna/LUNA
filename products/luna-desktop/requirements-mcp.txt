@@ -1,0 +1,2 @@
+# Official MCP Python SDK v2. Requires Python 3.11+ for the current adapter.
+mcp>=2.3,<3; python_version >= "3.11"

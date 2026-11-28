@@ -1,0 +1,2 @@
+# Lower-memory local speech recognition alternative to Faster-Whisper.
+vosk>=0.3.45,<1

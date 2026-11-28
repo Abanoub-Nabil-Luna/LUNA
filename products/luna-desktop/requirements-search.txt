@@ -1,0 +1,2 @@
+# Optional metasearch provider. This is not an official search API.
+ddgs>=9.16.1,<10

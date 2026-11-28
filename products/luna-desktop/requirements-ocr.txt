@@ -1,0 +1,4 @@
+# Maintained RapidOCR package; small bundled models and explicit CPU ONNX runtime.
+# Arabic/RTL support is included; install remains optional.
+rapidocr[rtl]>=3.10,<4
+onnxruntime>=1.20,<2

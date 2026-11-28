@@ -1,0 +1,143 @@
+name: LUNA baseline quality
+
+on:
+  push:
+    branches: [main, "integration/**"]
+  pull_request:
+    branches: [main, "integration/**", "vibe/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  windows-baseline:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install quality tools
+        run: python -m pip install "ruff>=0.14,<1" "coverage>=7,<8"
+
+      - name: Compile application and internal tools
+        run: |
+          python -m py_compile products/luna-desktop/luna_app.py
+          python -m py_compile control_tower_app.py control_tower_cli.py
+          python -m py_compile products/luna-desktop/tests/test_luna.py products/luna-desktop/tests/test_integrations.py products/luna-desktop/tests/test_ai_integrations.py products/luna-desktop/tests/test_phase3_integrations.py products/luna-desktop/tests/test_phase4_runtime.py products/luna-desktop/tests/test_encrypted_database.py products/luna-desktop/tests/test_encryption_manager.py products/luna-desktop/tests/test_windows_key_store.py test_control_tower.py
+          python -m compileall -q products/luna-desktop/luna_integrations
+
+      - name: Ruff static checks
+        run: ruff check --select E4,E7,E9,F821 control_tower control_tower_app.py control_tower_cli.py test_control_tower.py products/luna-desktop/luna_app.py products/luna-desktop/luna_integrations products/luna-desktop/tests
+
+      - name: Run Control Tower tests with coverage
+        run: |
+          coverage run --source=control_tower -m unittest test_control_tower -v
+          coverage report --show-missing
+
+  luna-desktop-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: products/luna-desktop
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install core desktop dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run desktop tests with coverage
+        run: |
+          python -m pip install "coverage>=7,<8" "ruff>=0.14,<1"
+          ruff check --select E4,E7,E9,F821 luna_app.py luna_integrations tests
+          coverage run --source=luna_app,luna_integrations -m unittest discover -s tests -v
+          coverage report --show-missing
+
+  optional-dependency-smoke:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: products/luna-desktop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install every optional dependency set (without model weights or browsers)
+        run: |
+          python -m pip install -r requirements-voice.txt
+          python -m pip install -r requirements-search.txt
+          python -m pip install -r requirements-screen.txt
+          python -m pip install -r requirements-documents.txt
+          python -m pip install -r requirements-windows.txt
+          python -m pip install -r requirements-browser.txt
+          python -m pip install -r requirements-browser-playwright.txt
+          python -m pip install -r requirements-mcp.txt
+          python -m pip install -r requirements-stt-lite.txt
+          python -m pip install -r requirements-stt.txt
+          python -m pip install -r requirements-ocr.txt
+          python -m pip install -r requirements-wake-word.txt
+
+      - name: Verify optional adapter imports
+        run: |
+          python -c "import keyboard, speech_recognition, sounddevice, numpy, edge_tts, pygame"
+          python -c "import ddgs, mss, PIL, pypdf, docx, openpyxl, pptx, pywinauto, selenium, playwright, mcp"
+          python -c "import vosk, faster_whisper, rapidocr, onnxruntime, openwakeword"
+
+  sqlcipher-encryption-smoke:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
+    defaults:
+      run:
+        working-directory: products/luna-desktop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install SQLCipher wheel
+        run: python -m pip install -r requirements-encryption.txt
+
+      - name: Verify SQLCipher migration, key rejection and encrypted backup
+        run: |
+          python -m unittest discover -s tests -p test_encrypted_database.py -v
+          python -m unittest discover -s tests -p test_encryption_manager.py -v
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository for secrets
+        uses: gitleaks/gitleaks-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"

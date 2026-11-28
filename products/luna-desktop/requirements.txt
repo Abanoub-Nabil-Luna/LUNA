@@ -1,0 +1,4 @@
+# Core runtime only — compatible with Windows 10 (Qt 6.12 line).
+PySide6>=6.10,<6.13
+requests>=2.31,<3
+keyring>=25,<27

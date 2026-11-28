@@ -1,0 +1,2 @@
+# Optional encrypted database engine; self-contained Windows wheels.
+sqlcipher3==0.6.5

@@ -1,0 +1,3 @@
+# Recommended browser automation for Windows 10/11 using installed Chrome/Edge.
+# Selenium Manager may download only a matching driver on first run.
+selenium>=4.27,<5

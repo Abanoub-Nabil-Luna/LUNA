@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Logs and local databases
+*.log
+*.sqlite
+*.sqlite3
+*.db
+/control_tower/data/
+**/.luna_ai/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# OCR language data and model weights
+*.traineddata
+*.onnx
+*.pt
+*.pth
+*.bin
+
+# Build artifacts
+build/
+dist/
+*.spec
+
+# Allow the LUNA PyInstaller spec file when packaging is introduced.
+!products/luna-desktop/luna.spec

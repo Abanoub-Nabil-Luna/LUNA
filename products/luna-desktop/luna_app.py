@@ -1786,6 +1786,8 @@ class LunaWindow(QWidget):
         self.region_selector = None
         self.setWindowTitle("LUNA — مساعدك الذكي")
         self.setObjectName("lunaWindow")
+        self.setWindowFlags(self.windowFlags() | Qt.WindowType.FramelessWindowHint)
+        self._drag_offset = None
         self.setMinimumSize(980, 660)
         self.resize(1180, 780)
         self.setWindowOpacity(0.97)
@@ -1862,6 +1864,7 @@ class LunaWindow(QWidget):
         header_layout.setContentsMargins(18, 4, 18, 4)
         header_layout.setSpacing(12)
         self.header.setFixedHeight(62)
+        self.header.installEventFilter(self)
         self.status_label = QLabel("جاهز")
         self.status_label.setObjectName("status")
         self.island = QLabel("LUNA")
@@ -1879,6 +1882,21 @@ class LunaWindow(QWidget):
         self.voice_mic_button.clicked.connect(self.start_voice_capture)
         header_layout.addWidget(self.focus_button)
         header_layout.addWidget(self.voice_mic_button)
+        self.window_minimize = QPushButton("—")
+        self.window_minimize.setObjectName("windowControl")
+        self.window_minimize.setToolTip("تصغير")
+        self.window_minimize.clicked.connect(self.showMinimized)
+        self.window_maximize = QPushButton("□")
+        self.window_maximize.setObjectName("windowControl")
+        self.window_maximize.setToolTip("تكبير / استعادة")
+        self.window_maximize.clicked.connect(self.toggle_maximized)
+        self.window_close = QPushButton("×")
+        self.window_close.setObjectName("windowClose")
+        self.window_close.setToolTip("إغلاق LUNA")
+        self.window_close.clicked.connect(self.close)
+        for control in (self.window_minimize, self.window_maximize, self.window_close):
+            control.setFixedSize(38, 38)
+            header_layout.addWidget(control)
         main.addWidget(self.header)
 
         self.tabs = QTabWidget()
@@ -1970,6 +1988,14 @@ class LunaWindow(QWidget):
         root.addWidget(root_layout, 1)
         self.input.setFocus()
 
+    def toggle_maximized(self):
+        if self.isMaximized():
+            self.showNormal()
+            self.window_maximize.setText("□")
+        else:
+            self.showMaximized()
+            self.window_maximize.setText("❐")
+
     def _sync_navigation(self, index):
         buttons = (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory)
         for button_index, button in enumerate(buttons):
@@ -1978,6 +2004,16 @@ class LunaWindow(QWidget):
             button.blockSignals(False)
 
     def eventFilter(self, watched, event):
+        if watched is self.header:
+            if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+                self._drag_offset = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+                return False
+            if event.type() == QEvent.Type.MouseMove and self._drag_offset is not None:
+                if event.buttons() & Qt.MouseButton.LeftButton and not self.isMaximized():
+                    self.move(event.globalPosition().toPoint() - self._drag_offset)
+                    return True
+            if event.type() == QEvent.Type.MouseButtonRelease:
+                self._drag_offset = None
         if watched is self.input and event.type() == QEvent.Type.KeyPress:
             if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
                 self.send_message()

@@ -1839,7 +1839,7 @@ class LunaWindow(QWidget):
             button.setObjectName("navButton")
             button.setMinimumHeight(62)
             button.setMaximumHeight(62)
-            button.setCheckable(True)
+            button.setCheckable(button is not self.nav_settings)
             nav_layout.addWidget(button)
         self.nav_home.clicked.connect(lambda: self.tabs.setCurrentIndex(0))
         self.nav_workspace.clicked.connect(lambda: self.tabs.setCurrentIndex(1))

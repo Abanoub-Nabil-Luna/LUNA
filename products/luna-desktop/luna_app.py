@@ -1847,7 +1847,6 @@ class LunaWindow(QWidget):
         self.nav_memory.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
         self.nav_settings.clicked.connect(self.open_settings)
         self.nav_home.setChecked(True)
-        self.tabs = None
         nav_layout.addStretch(1)
         self.theme_box = QComboBox()
         self.theme_box.addItems(THEMES.keys())
@@ -2125,23 +2124,53 @@ class LunaWindow(QWidget):
     def add_message(self, role, text):
         label = {"user": "أنت", "assistant": "LUNA", "system": "النظام"}.get(role, role)
         safe = html.escape(text)
-        safe = re.sub(r"```([^\n]*)\n(.*?)```", lambda m: '<pre><code>{}</code></pre>'.format(html.escape(m.group(2))), safe, flags=re.DOTALL)
-        safe = re.sub(r"`([^`]+)`", lambda m: '<code>{}</code>'.format(html.escape(m.group(1))), safe)
-        safe = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", safe)
-        safe = re.sub(r"\n", "<br>", safe)
+        safe = re.sub(
+            r"```([^\\n]*)\\n(.*?)```",
+            lambda match: '<pre style="white-space:pre-wrap;"><code>{}</code></pre>'.format(
+                html.escape(match.group(2))
+            ),
+            safe,
+            flags=re.DOTALL,
+        )
+        safe = re.sub(r"`([^`]+)`", r'<code style="direction:ltr;">\\1</code>', safe)
+        safe = re.sub(r"\\*\\*([^*]+)\\*\\*", r"<b>\\1</b>", safe)
+        safe = safe.replace("\\n", "<br>")
         def linkify(match):
             url = html.unescape(match.group(0)).rstrip(".,؟!")
             return '<a href="{0}">{1}</a>'.format(
                 html.escape(url, quote=True), html.escape(url),
             )
-        safe = re.sub(
-            r"https?://[^\s<>\"']+",
-            linkify,
-            safe,
-        )
+        safe = re.sub(r"https?://[^\\s<>\\\"']+", linkify, safe)
+
+        theme = THEMES[self.config["theme"]]
+        if role == "user":
+            bubble = FROST_TOKENS["color"]["accent_soft"]
+            foreground = FROST_TOKENS["color"]["text_primary"]
+            alignment = "left"
+        elif role == "system":
+            bubble = color_with_alpha(theme["card"], 205)
+            foreground = theme["text"]
+            alignment = "center"
+        else:
+            bubble = color_with_alpha(theme["card"], 246)
+            foreground = theme["text"]
+            alignment = "right"
         self.chat_view.append(
-            '<div style="margin:9px;padding:12px;border-radius:12px;">'
-            '<b>{}</b><br>{}</div>'.format(label, safe)
+            '<table width="100%" cellspacing="0" cellpadding="0">'
+            '<tr><td align="{align}">'
+            '<table width="82%" cellspacing="0" cellpadding="0" bgcolor="{bubble}">'
+            '<tr><td style="padding:15px 18px; color:{foreground}; '
+            'border-radius:18px; direction:rtl; text-align:right;">'
+            '<div style="font-size:11px; font-weight:700; margin-bottom:7px;">{label}</div>'
+            '<div style="font-size:14px; line-height:1.65;">{body}</div>'
+            '</td></tr></table></td></tr></table>'
+            .format(
+                align=alignment,
+                bubble=bubble,
+                foreground=foreground,
+                label=html.escape(label),
+                body=safe,
+            )
         )
         if role in ("user", "assistant") and not self.config.get("incognito"):
             store_chat(role, text)

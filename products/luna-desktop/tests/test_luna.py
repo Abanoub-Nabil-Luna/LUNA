@@ -296,6 +296,10 @@ class LunaCoreTests(unittest.TestCase):
         self.assertIsInstance(window.tabs.widget(1), luna_app.WorkspacePage)
         self.assertIsInstance(window.tabs.widget(2), luna_app.QWidget)
         self.assertIsInstance(window.tabs.widget(3), luna_app.MemoryPanel)
+        self.assertTrue(window.windowFlags() & luna_app.Qt.WindowType.FramelessWindowHint)
+        self.assertTrue(window.window_minimize.isVisible())
+        self.assertTrue(window.window_maximize.isVisible())
+        self.assertTrue(window.window_close.isVisible())
         window.close()
 
 

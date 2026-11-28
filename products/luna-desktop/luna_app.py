@@ -2125,23 +2125,24 @@ class LunaWindow(QWidget):
         label = {"user": "أنت", "assistant": "LUNA", "system": "النظام"}.get(role, role)
         safe = html.escape(text)
         safe = re.sub(
-            r"```([^\\n]*)\\n(.*?)```",
+            r"\x60\x60\x60([^\n]*)\n(.*?)\x60\x60\x60",
             lambda match: '<pre style="white-space:pre-wrap;"><code>{}</code></pre>'.format(
                 html.escape(match.group(2))
             ),
             safe,
             flags=re.DOTALL,
         )
-        safe = re.sub(r"`([^`]+)`", r'<code style="direction:ltr;">\\1</code>', safe)
-        safe = re.sub(r"\\*\\*([^*]+)\\*\\*", r"<b>\\1</b>", safe)
-        safe = safe.replace("\\n", "<br>")
+        safe = re.sub(r"\x60([^\x60]+)\x60", r'<code style="direction:ltr;">\1</code>', safe)
+        safe = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", safe)
+        safe = safe.replace("\n", "<br>")
+
         def linkify(match):
             url = html.unescape(match.group(0)).rstrip(".,؟!")
             return '<a href="{0}">{1}</a>'.format(
                 html.escape(url, quote=True), html.escape(url),
             )
-        safe = re.sub(r"https?://[^\\s<>\\\"']+", linkify, safe)
 
+        safe = re.sub(r"""https?://[^\s<>"']+""", linkify, safe)
         theme = THEMES[self.config["theme"]]
         if role == "user":
             bubble = FROST_TOKENS["color"]["accent_soft"]

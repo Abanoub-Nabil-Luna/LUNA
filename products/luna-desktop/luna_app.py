@@ -18,6 +18,7 @@ from pathlib import Path
 
 import requests
 from luna_ui.theme import FROST_TOKENS
+from luna_ui.theme.stylesheet import build_stylesheet
 from luna_integrations.browser import BrowserController
 from luna_integrations.documents import DocumentReader
 from luna_integrations.ocr import OCRReader
@@ -1975,54 +1976,7 @@ class LunaWindow(QWidget):
 
     def apply_theme(self):
         theme = THEMES[self.config["theme"]]
-        self.setStyleSheet("""
-            QWidget {{ background: transparent; color: {text}; font-family: "Segoe UI", "Tahoma", "Arial"; font-size: 13px; }}
-            QWidget#lunaWindow {{ background: transparent; border-radius: 28px; }}
-            QFrame#navRail {{ background: {glass_card}; border: 1px solid {border}; border-radius: 24px; }}
-            QLabel#brand {{ color: {accent}; font-size: 15px; font-weight: 800; padding: 10px 4px; }}
-            QPushButton#navButton {{ border: 1px solid transparent; border-radius: 18px; background: transparent; text-align: center; min-width: 52px; }}
-            QPushButton#navButton:hover {{ background: {glass_input}; border: 1px solid {border}; }}
-            QFrame#header {{ background: {glass_card}; border: 1px solid {border}; border-radius: 20px; }}
-            QLabel#island {{ background: {glass_input}; border: 1px solid {border}; border-radius: 18px; padding: 8px 18px; font-weight: 750; }}
-            QLabel#status {{ color: {accent}; font-weight: 750; padding-left: 6px; }}
-            QTabWidget::pane {{ border: 0; }}
-            QTextBrowser, QListWidget {{ background: {glass_card}; border: 1px solid {border}; border-radius: 20px; padding: 10px; }}
-            QFrame#composer {{ background: {glass_floating}; border: 1px solid {border}; border-radius: 18px; }}
-            QTextEdit {{ background: {glass_input}; border: 1px solid {border}; border-radius: 12px; padding: 8px; }}
-            QFrame#statusDock {{ background: {glass_card}; border: 1px solid {border}; border-radius: 16px; }}
-            QPushButton {{ background: {glass_input}; border: 1px solid {border}; border-radius: 10px; padding: 7px 10px; }}
-            QPushButton:hover {{ border-color: {accent}; background: {glass_card}; }}
-            QPushButton:pressed {{ padding-top: 9px; padding-bottom: 5px; }}
-            QPushButton:checked {{ background: {accent}; color: {bg}; border-color: {accent}; }}
-            QPushButton#primary {{ background: {accent}; color: {bg}; border: 1px solid {accent}; font-weight: 750; min-width: 82px; }}
-            QLineEdit, QComboBox, QSpinBox {{ background: {glass_input}; border: 1px solid {border}; border-radius: 9px; padding: 6px; }}
-            QComboBox QAbstractItemView {{ background: {card}; border: 1px solid {border}; selection-background-color: {accent}; }}
-            QCheckBox {{ spacing: 7px; }}
-            QTabBar::tab {{ padding: 8px 14px; }}
-            QLabel#heroTitle {{ color: {text_primary}; font-size: 34px; font-weight: 800; }}
-            QLabel#heroSubtitle {{ color: {text_secondary}; font-size: 15px; }}
-            QLabel#homeDate {{ color: {text_secondary}; font-size: 12px; }}
-            QPushButton#heroCta {{ background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 {accent_top},stop:1 {accent_bottom}); color: white; border: 1px solid {border_active}; border-radius: 27px; font-size: 15px; font-weight: 700; }}
-            QPushButton#secondaryPill {{ background: {glass_floating}; color: {text_primary}; border: 1px solid {border}; border-radius: 18px; padding: 6px 14px; }}
-            QFrame#glassCard {{ background: {glass_floating}; border: 1px solid {border}; border-radius: 24px; min-height: 172px; }}
-            QLabel#cardTitle {{ color: {text_primary}; font-size: 20px; font-weight: 700; }}
-            QLabel#cardDescription {{ color: {text_secondary}; font-size: 14px; }}
-            QLabel#statusValue {{ color: {accent}; font-size: 16px; font-weight: 700; }}
-            QFrame#workspacePanel {{ background: {glass_card}; border: 1px solid {border}; border-radius: 40px; }}
-            QFrame#workspaceSide {{ background: {glass_floating}; border: 1px solid {border}; border-radius: 32px; }}
-            QLabel#pageTitle {{ color: {text_primary}; font-size: 34px; font-weight: 800; }}
-        """.format(
-            **theme,
-            glass_bg=color_with_alpha(theme["bg"], 228),
-            glass_card=color_with_alpha(theme["card"], 214),
-            glass_input=color_with_alpha(theme["input"], 226),
-            glass_floating=color_with_alpha(theme["card"], 238),
-            text_primary=FROST_TOKENS["color"]["text_primary"],
-            text_secondary=FROST_TOKENS["color"]["text_secondary"],
-            accent_top=FROST_TOKENS["color"]["accent_top"],
-            accent_bottom=FROST_TOKENS["color"]["accent_bottom"],
-            border_active=FROST_TOKENS["color"]["border_active"],
-        ))
+        self.setStyleSheet(build_stylesheet(theme))
 
     def apply_config_to_controls(self):
         self.theme_box.blockSignals(True)

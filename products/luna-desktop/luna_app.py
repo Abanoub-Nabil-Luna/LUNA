@@ -1786,8 +1786,8 @@ class LunaWindow(QWidget):
         self.region_selector = None
         self.setWindowTitle("LUNA — مساعدك الذكي")
         self.setObjectName("lunaWindow")
-        self.setMinimumSize(820, 650)
-        self.resize(960, 760)
+        self.setMinimumSize(980, 660)
+        self.resize(1180, 780)
         self.setWindowOpacity(0.97)
         self.signals = WorkSignals()
         self.edge_glow = EdgeGlow()
@@ -1820,15 +1820,15 @@ class LunaWindow(QWidget):
         self.attachments = []
         self.last_user_prompt = ""
         root = QHBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(0)
+        root.setContentsMargins(14, 14, 14, 14)
+        root.setSpacing(12)
 
         nav = QFrame()
         nav.setObjectName("navRail")
-        nav.setFixedWidth(68)
+        nav.setFixedWidth(88)
         nav_layout = QVBoxLayout(nav)
-        nav_layout.setContentsMargins(8, 58, 8, 8)
-        nav_layout.setSpacing(10)
+        nav_layout.setContentsMargins(8, 24, 8, 14)
+        nav_layout.setSpacing(12)
 
         self.nav_home = QPushButton("الرئيسية")
         self.nav_workspace = QPushButton("مساحة العمل")
@@ -1837,14 +1837,17 @@ class LunaWindow(QWidget):
         self.nav_settings = QPushButton("الإعدادات")
         for button in (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_settings):
             button.setObjectName("navButton")
-            button.setMinimumHeight(58)
-            button.setMaximumHeight(58)
+            button.setMinimumHeight(62)
+            button.setMaximumHeight(62)
+            button.setCheckable(True)
             nav_layout.addWidget(button)
         self.nav_home.clicked.connect(lambda: self.tabs.setCurrentIndex(0))
         self.nav_workspace.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
         self.nav_chat.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
         self.nav_memory.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
         self.nav_settings.clicked.connect(self.open_settings)
+        self.nav_home.setChecked(True)
+        self.tabs = None
         nav_layout.addStretch(1)
         self.theme_box = QComboBox()
         self.theme_box.addItems(THEMES.keys())
@@ -1852,14 +1855,14 @@ class LunaWindow(QWidget):
         self.theme_box.hide()
 
         main = QVBoxLayout()
-        main.setContentsMargins(0, 0, 0, 0)
-        main.setSpacing(0)
+        main.setContentsMargins(2, 2, 2, 2)
+        main.setSpacing(10)
         self.header = QFrame()
         self.header.setObjectName("header")
         header_layout = QHBoxLayout(self.header)
         header_layout.setContentsMargins(18, 4, 18, 4)
         header_layout.setSpacing(12)
-        self.header.setFixedHeight(52)
+        self.header.setFixedHeight(62)
         self.status_label = QLabel("جاهز")
         self.status_label.setObjectName("status")
         self.island = QLabel("LUNA")
@@ -1881,6 +1884,7 @@ class LunaWindow(QWidget):
 
         self.tabs = QTabWidget()
         self.tabs.tabBar().hide()
+        self.tabs.currentChanged.connect(self._sync_navigation)
         self.chat_tab = QWidget()
         chat_layout = QVBoxLayout(self.chat_tab)
         chat_layout.setContentsMargins(0, 0, 0, 0)
@@ -1960,12 +1964,19 @@ class LunaWindow(QWidget):
                        self.proactive_check, self.interval_box, self.clear_chat_button, self.suggestion):
             bottom_layout.addWidget(widget)
         bottom_layout.addStretch(1)
-        bottom.setMaximumHeight(42)
+        bottom.setMaximumHeight(54)
         main.addWidget(bottom)
         root_layout = QWidget()
         root_layout.setLayout(main)
         root.addWidget(root_layout, 1)
         self.input.setFocus()
+
+    def _sync_navigation(self, index):
+        buttons = (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory)
+        for button_index, button in enumerate(buttons):
+            button.blockSignals(True)
+            button.setChecked(button_index == index)
+            button.blockSignals(False)
 
     def eventFilter(self, watched, event):
         if watched is self.input and event.type() == QEvent.Type.KeyPress:

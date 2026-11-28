@@ -58,6 +58,18 @@ def build_stylesheet(theme: Mapping[str, str]) -> str:
         color: %(text_primary)s; font-weight: 800;
     }
     QLabel#status { color: %(accent)s; font-weight: 750; padding: 0 8px; }
+    QPushButton#windowControl, QPushButton#windowClose {
+        background: transparent; border: 1px solid transparent;
+        border-radius: 19px; min-width: 36px; max-width: 36px;
+        min-height: 36px; max-height: 36px; padding: 0;
+        font-size: 17px; font-weight: 700;
+    }
+    QPushButton#windowControl:hover {
+        background: %(field)s; border-color: %(border)s;
+    }
+    QPushButton#windowClose:hover {
+        background: #D9254A; color: white; border-color: #D9254A;
+    }
     QTabWidget::pane { border: 0; background: transparent; }
     QTextBrowser, QListWidget {
         background: %(panel)s; border: 1px solid %(border)s;

@@ -1788,9 +1788,9 @@ class LunaWindow(QWidget):
         self.setObjectName("lunaWindow")
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.FramelessWindowHint)
         self._drag_offset = None
-        self.setMinimumSize(980, 660)
-        self.resize(1180, 780)
-        self.setWindowOpacity(0.97)
+        self.setMinimumSize(980, 640)
+        self.resize(1180, 700)
+        self.setWindowOpacity(1.0)
         self.signals = WorkSignals()
         self.edge_glow = EdgeGlow()
         self.signals.completed.connect(self.on_completed)

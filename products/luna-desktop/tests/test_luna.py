@@ -8,6 +8,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 import luna_app
+from luna_ui.theme.stylesheet import build_stylesheet
 
 
 class LunaCoreTests(unittest.TestCase):
@@ -268,6 +269,14 @@ class LunaCoreTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 luna_app.create_document("secret.txt", "password=secret")
 
+    def test_shared_frost_stylesheet_contains_shell_and_chat_surfaces(self):
+        stylesheet = build_stylesheet(luna_app.THEMES["LUNA Frost"])
+        self.assertIn("QFrame#navRail", stylesheet)
+        self.assertIn("QFrame#header", stylesheet)
+        self.assertIn("QFrame#composer", stylesheet)
+        self.assertIn("QFrame#glassCard", stylesheet)
+        self.assertIn("QScrollBar:vertical", stylesheet)
+
     def test_theme_persistence_and_defaults(self):
         luna_app.save_config(luna_app.load_config())
         config = luna_app.load_config()
@@ -287,6 +296,10 @@ class LunaCoreTests(unittest.TestCase):
         self.assertIsInstance(window.tabs.widget(1), luna_app.WorkspacePage)
         self.assertIsInstance(window.tabs.widget(2), luna_app.QWidget)
         self.assertIsInstance(window.tabs.widget(3), luna_app.MemoryPanel)
+        self.assertTrue(window.windowFlags() & luna_app.Qt.WindowType.FramelessWindowHint)
+        self.assertTrue(window.window_minimize.isVisible())
+        self.assertTrue(window.window_maximize.isVisible())
+        self.assertTrue(window.window_close.isVisible())
         window.close()
 
 

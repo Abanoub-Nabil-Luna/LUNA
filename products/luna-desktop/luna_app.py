@@ -18,6 +18,7 @@ from pathlib import Path
 
 import requests
 from luna_ui.theme import FROST_TOKENS
+from luna_ui.theme.stylesheet import build_stylesheet
 from luna_integrations.browser import BrowserController
 from luna_integrations.documents import DocumentReader
 from luna_integrations.ocr import OCRReader
@@ -1785,9 +1786,11 @@ class LunaWindow(QWidget):
         self.region_selector = None
         self.setWindowTitle("LUNA — مساعدك الذكي")
         self.setObjectName("lunaWindow")
-        self.setMinimumSize(820, 650)
-        self.resize(960, 760)
-        self.setWindowOpacity(0.97)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowType.FramelessWindowHint)
+        self._drag_offset = None
+        self.setMinimumSize(980, 640)
+        self.resize(1180, 700)
+        self.setWindowOpacity(1.0)
         self.signals = WorkSignals()
         self.edge_glow = EdgeGlow()
         self.signals.completed.connect(self.on_completed)
@@ -1819,15 +1822,15 @@ class LunaWindow(QWidget):
         self.attachments = []
         self.last_user_prompt = ""
         root = QHBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(0)
+        root.setContentsMargins(14, 14, 14, 14)
+        root.setSpacing(12)
 
         nav = QFrame()
         nav.setObjectName("navRail")
-        nav.setFixedWidth(68)
+        nav.setFixedWidth(88)
         nav_layout = QVBoxLayout(nav)
-        nav_layout.setContentsMargins(8, 58, 8, 8)
-        nav_layout.setSpacing(10)
+        nav_layout.setContentsMargins(8, 24, 8, 14)
+        nav_layout.setSpacing(12)
 
         self.nav_home = QPushButton("الرئيسية")
         self.nav_workspace = QPushButton("مساحة العمل")
@@ -1836,14 +1839,16 @@ class LunaWindow(QWidget):
         self.nav_settings = QPushButton("الإعدادات")
         for button in (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_settings):
             button.setObjectName("navButton")
-            button.setMinimumHeight(58)
-            button.setMaximumHeight(58)
+            button.setMinimumHeight(62)
+            button.setMaximumHeight(62)
+            button.setCheckable(button is not self.nav_settings)
             nav_layout.addWidget(button)
         self.nav_home.clicked.connect(lambda: self.tabs.setCurrentIndex(0))
         self.nav_workspace.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
         self.nav_chat.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
         self.nav_memory.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
         self.nav_settings.clicked.connect(self.open_settings)
+        self.nav_home.setChecked(True)
         nav_layout.addStretch(1)
         self.theme_box = QComboBox()
         self.theme_box.addItems(THEMES.keys())
@@ -1851,14 +1856,15 @@ class LunaWindow(QWidget):
         self.theme_box.hide()
 
         main = QVBoxLayout()
-        main.setContentsMargins(0, 0, 0, 0)
-        main.setSpacing(0)
+        main.setContentsMargins(2, 2, 2, 2)
+        main.setSpacing(10)
         self.header = QFrame()
         self.header.setObjectName("header")
         header_layout = QHBoxLayout(self.header)
         header_layout.setContentsMargins(18, 4, 18, 4)
         header_layout.setSpacing(12)
-        self.header.setFixedHeight(52)
+        self.header.setFixedHeight(62)
+        self.header.installEventFilter(self)
         self.status_label = QLabel("جاهز")
         self.status_label.setObjectName("status")
         self.island = QLabel("LUNA")
@@ -1876,10 +1882,26 @@ class LunaWindow(QWidget):
         self.voice_mic_button.clicked.connect(self.start_voice_capture)
         header_layout.addWidget(self.focus_button)
         header_layout.addWidget(self.voice_mic_button)
+        self.window_minimize = QPushButton("—")
+        self.window_minimize.setObjectName("windowControl")
+        self.window_minimize.setToolTip("تصغير")
+        self.window_minimize.clicked.connect(self.showMinimized)
+        self.window_maximize = QPushButton("□")
+        self.window_maximize.setObjectName("windowControl")
+        self.window_maximize.setToolTip("تكبير / استعادة")
+        self.window_maximize.clicked.connect(self.toggle_maximized)
+        self.window_close = QPushButton("×")
+        self.window_close.setObjectName("windowClose")
+        self.window_close.setToolTip("إغلاق LUNA")
+        self.window_close.clicked.connect(self.close)
+        for control in (self.window_minimize, self.window_maximize, self.window_close):
+            control.setFixedSize(38, 38)
+            header_layout.addWidget(control)
         main.addWidget(self.header)
 
         self.tabs = QTabWidget()
         self.tabs.tabBar().hide()
+        self.tabs.currentChanged.connect(self._sync_navigation)
         self.chat_tab = QWidget()
         chat_layout = QVBoxLayout(self.chat_tab)
         chat_layout.setContentsMargins(0, 0, 0, 0)
@@ -1959,14 +1981,39 @@ class LunaWindow(QWidget):
                        self.proactive_check, self.interval_box, self.clear_chat_button, self.suggestion):
             bottom_layout.addWidget(widget)
         bottom_layout.addStretch(1)
-        bottom.setMaximumHeight(42)
+        bottom.setMaximumHeight(54)
         main.addWidget(bottom)
         root_layout = QWidget()
         root_layout.setLayout(main)
         root.addWidget(root_layout, 1)
         self.input.setFocus()
 
+    def toggle_maximized(self):
+        if self.isMaximized():
+            self.showNormal()
+            self.window_maximize.setText("□")
+        else:
+            self.showMaximized()
+            self.window_maximize.setText("❐")
+
+    def _sync_navigation(self, index):
+        buttons = (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory)
+        for button_index, button in enumerate(buttons):
+            button.blockSignals(True)
+            button.setChecked(button_index == index)
+            button.blockSignals(False)
+
     def eventFilter(self, watched, event):
+        if watched is self.header:
+            if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+                self._drag_offset = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+                return False
+            if event.type() == QEvent.Type.MouseMove and self._drag_offset is not None:
+                if event.buttons() & Qt.MouseButton.LeftButton and not self.isMaximized():
+                    self.move(event.globalPosition().toPoint() - self._drag_offset)
+                    return True
+            if event.type() == QEvent.Type.MouseButtonRelease:
+                self._drag_offset = None
         if watched is self.input and event.type() == QEvent.Type.KeyPress:
             if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
                 self.send_message()
@@ -1975,54 +2022,7 @@ class LunaWindow(QWidget):
 
     def apply_theme(self):
         theme = THEMES[self.config["theme"]]
-        self.setStyleSheet("""
-            QWidget {{ background: transparent; color: {text}; font-family: "Segoe UI", "Tahoma", "Arial"; font-size: 13px; }}
-            QWidget#lunaWindow {{ background: transparent; border-radius: 28px; }}
-            QFrame#navRail {{ background: {glass_card}; border: 1px solid {border}; border-radius: 24px; }}
-            QLabel#brand {{ color: {accent}; font-size: 15px; font-weight: 800; padding: 10px 4px; }}
-            QPushButton#navButton {{ border: 1px solid transparent; border-radius: 18px; background: transparent; text-align: center; min-width: 52px; }}
-            QPushButton#navButton:hover {{ background: {glass_input}; border: 1px solid {border}; }}
-            QFrame#header {{ background: {glass_card}; border: 1px solid {border}; border-radius: 20px; }}
-            QLabel#island {{ background: {glass_input}; border: 1px solid {border}; border-radius: 18px; padding: 8px 18px; font-weight: 750; }}
-            QLabel#status {{ color: {accent}; font-weight: 750; padding-left: 6px; }}
-            QTabWidget::pane {{ border: 0; }}
-            QTextBrowser, QListWidget {{ background: {glass_card}; border: 1px solid {border}; border-radius: 20px; padding: 10px; }}
-            QFrame#composer {{ background: {glass_floating}; border: 1px solid {border}; border-radius: 18px; }}
-            QTextEdit {{ background: {glass_input}; border: 1px solid {border}; border-radius: 12px; padding: 8px; }}
-            QFrame#statusDock {{ background: {glass_card}; border: 1px solid {border}; border-radius: 16px; }}
-            QPushButton {{ background: {glass_input}; border: 1px solid {border}; border-radius: 10px; padding: 7px 10px; }}
-            QPushButton:hover {{ border-color: {accent}; background: {glass_card}; }}
-            QPushButton:pressed {{ padding-top: 9px; padding-bottom: 5px; }}
-            QPushButton:checked {{ background: {accent}; color: {bg}; border-color: {accent}; }}
-            QPushButton#primary {{ background: {accent}; color: {bg}; border: 1px solid {accent}; font-weight: 750; min-width: 82px; }}
-            QLineEdit, QComboBox, QSpinBox {{ background: {glass_input}; border: 1px solid {border}; border-radius: 9px; padding: 6px; }}
-            QComboBox QAbstractItemView {{ background: {card}; border: 1px solid {border}; selection-background-color: {accent}; }}
-            QCheckBox {{ spacing: 7px; }}
-            QTabBar::tab {{ padding: 8px 14px; }}
-            QLabel#heroTitle {{ color: {text_primary}; font-size: 34px; font-weight: 800; }}
-            QLabel#heroSubtitle {{ color: {text_secondary}; font-size: 15px; }}
-            QLabel#homeDate {{ color: {text_secondary}; font-size: 12px; }}
-            QPushButton#heroCta {{ background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 {accent_top},stop:1 {accent_bottom}); color: white; border: 1px solid {border_active}; border-radius: 27px; font-size: 15px; font-weight: 700; }}
-            QPushButton#secondaryPill {{ background: {glass_floating}; color: {text_primary}; border: 1px solid {border}; border-radius: 18px; padding: 6px 14px; }}
-            QFrame#glassCard {{ background: {glass_floating}; border: 1px solid {border}; border-radius: 24px; min-height: 172px; }}
-            QLabel#cardTitle {{ color: {text_primary}; font-size: 20px; font-weight: 700; }}
-            QLabel#cardDescription {{ color: {text_secondary}; font-size: 14px; }}
-            QLabel#statusValue {{ color: {accent}; font-size: 16px; font-weight: 700; }}
-            QFrame#workspacePanel {{ background: {glass_card}; border: 1px solid {border}; border-radius: 40px; }}
-            QFrame#workspaceSide {{ background: {glass_floating}; border: 1px solid {border}; border-radius: 32px; }}
-            QLabel#pageTitle {{ color: {text_primary}; font-size: 34px; font-weight: 800; }}
-        """.format(
-            **theme,
-            glass_bg=color_with_alpha(theme["bg"], 228),
-            glass_card=color_with_alpha(theme["card"], 214),
-            glass_input=color_with_alpha(theme["input"], 226),
-            glass_floating=color_with_alpha(theme["card"], 238),
-            text_primary=FROST_TOKENS["color"]["text_primary"],
-            text_secondary=FROST_TOKENS["color"]["text_secondary"],
-            accent_top=FROST_TOKENS["color"]["accent_top"],
-            accent_bottom=FROST_TOKENS["color"]["accent_bottom"],
-            border_active=FROST_TOKENS["color"]["border_active"],
-        ))
+        self.setStyleSheet(build_stylesheet(theme))
 
     def apply_config_to_controls(self):
         self.theme_box.blockSignals(True)
@@ -2160,23 +2160,54 @@ class LunaWindow(QWidget):
     def add_message(self, role, text):
         label = {"user": "أنت", "assistant": "LUNA", "system": "النظام"}.get(role, role)
         safe = html.escape(text)
-        safe = re.sub(r"```([^\n]*)\n(.*?)```", lambda m: '<pre><code>{}</code></pre>'.format(html.escape(m.group(2))), safe, flags=re.DOTALL)
-        safe = re.sub(r"`([^`]+)`", lambda m: '<code>{}</code>'.format(html.escape(m.group(1))), safe)
+        safe = re.sub(
+            r"\x60\x60\x60([^\n]*)\n(.*?)\x60\x60\x60",
+            lambda match: '<pre style="white-space:pre-wrap;"><code>{}</code></pre>'.format(
+                html.escape(match.group(2))
+            ),
+            safe,
+            flags=re.DOTALL,
+        )
+        safe = re.sub(r"\x60([^\x60]+)\x60", r'<code style="direction:ltr;">\1</code>', safe)
         safe = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", safe)
-        safe = re.sub(r"\n", "<br>", safe)
+        safe = safe.replace("\n", "<br>")
+
         def linkify(match):
             url = html.unescape(match.group(0)).rstrip(".,؟!")
             return '<a href="{0}">{1}</a>'.format(
                 html.escape(url, quote=True), html.escape(url),
             )
-        safe = re.sub(
-            r"https?://[^\s<>\"']+",
-            linkify,
-            safe,
-        )
+
+        safe = re.sub(r"""https?://[^\s<>"']+""", linkify, safe)
+        theme = THEMES[self.config["theme"]]
+        if role == "user":
+            bubble = FROST_TOKENS["color"]["accent_soft"]
+            foreground = FROST_TOKENS["color"]["text_primary"]
+            alignment = "left"
+        elif role == "system":
+            bubble = color_with_alpha(theme["card"], 205)
+            foreground = theme["text"]
+            alignment = "center"
+        else:
+            bubble = color_with_alpha(theme["card"], 246)
+            foreground = theme["text"]
+            alignment = "right"
         self.chat_view.append(
-            '<div style="margin:9px;padding:12px;border-radius:12px;">'
-            '<b>{}</b><br>{}</div>'.format(label, safe)
+            '<table width="100%" cellspacing="0" cellpadding="0">'
+            '<tr><td align="{align}">'
+            '<table width="82%" cellspacing="0" cellpadding="0" bgcolor="{bubble}">'
+            '<tr><td style="padding:15px 18px; color:{foreground}; '
+            'border-radius:18px; direction:rtl; text-align:right;">'
+            '<div style="font-size:11px; font-weight:700; margin-bottom:7px;">{label}</div>'
+            '<div style="font-size:14px; line-height:1.65;">{body}</div>'
+            '</td></tr></table></td></tr></table>'
+            .format(
+                align=alignment,
+                bubble=bubble,
+                foreground=foreground,
+                label=html.escape(label),
+                body=safe,
+            )
         )
         if role in ("user", "assistant") and not self.config.get("incognito"):
             store_chat(role, text)

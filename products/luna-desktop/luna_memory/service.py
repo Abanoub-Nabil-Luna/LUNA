@@ -68,7 +68,7 @@ class MemoryService:
             contains_personal=True, exportable=True,
         ))
         self.data_control.register_category(DataCategory(
-            "knowledge_base", "قاعدة المعرفة الحالية", "knowledge.db",
+            "knowledge_base", "قاعدة المعرفة الحالية", "luna_knowledge.db",
             contains_personal=True, exportable=True,
         ))
 

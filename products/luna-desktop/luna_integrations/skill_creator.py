@@ -19,6 +19,7 @@ from typing import Any
 
 from .skills import SkillRegistry, SkillRegistryError
 from .skill_security import scan_skill_directory, format_skill_audit
+from .permissions import PermissionManager, PermissionLevel
 
 MAX_NAME = 64
 MAX_DESCRIPTION = 1024
@@ -199,10 +200,10 @@ def create_skill_draft(
     license_name: str = "",
     compatibility: str = "",
     evals: Any = None,
+    approved: bool = False,
 ) -> dict[str, Any]:
     """Create an inert draft under .drafts; it is not installed or activated."""
-    import luna_gate
-    luna_gate.require('skill_creator', 'إنشاء مسودة مهارة في مجلد المهارات', origin='user')
+    PermissionManager().require('skill_creator', PermissionLevel.LOCAL_CHANGE, approved=approved)
     key = _valid_name(name)
     desc = str(description or "").strip()
     body = str(instructions or "").strip()
@@ -402,10 +403,10 @@ def publish_skill_draft(
     confirm: bool = False,
     confirm_high_risk: bool = False,
     skill_registry: SkillRegistry | None = None,
+    approved: bool = False,
 ) -> dict[str, Any]:
     """Promote one audited draft into the user skill root after explicit confirmation."""
-    import luna_gate
-    luna_gate.require('skill_creator', 'نشر مهارة إلى مجلد المهارات الفعلي', origin='user')
+    PermissionManager().require('skill_creator', PermissionLevel.LOCAL_CHANGE, approved=approved)
     if not confirm:
         raise SkillAuthoringError("النشر يتطلب تأكيدًا صريحًا من المستخدم.")
     key = _valid_name(name)

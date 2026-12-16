@@ -1040,7 +1040,7 @@ class AssistantWorker(threading.Thread):
                     answer += "\n\nمراجعة مستقلة:\n" + result["verification"]
                 self.signals.completed.emit(answer, self.mode)
                 return
-            memories = memory_context_rows(self.prompt)
+            memories = [] if self.config.get("incognito") else memory_context_rows(self.prompt)
             web_context, web_warning = (
                 best_effort_web_search(self.prompt) if self.web else ("", "")
             )

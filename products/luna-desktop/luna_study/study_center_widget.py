@@ -56,7 +56,7 @@ class QuizDialog(QDialog):
         scroll.setWidget(body)
         root.addWidget(scroll, 1)
         buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Submit | QDialogButtonBox.StandardButton.Cancel
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -68,6 +68,8 @@ class QuizDialog(QDialog):
             if qtype == "mcq":
                 result.append(control.currentIndex())
             elif qtype == "true_false":
+                if control.currentIndex() == 0:
+                    raise ValueError("اختر صح أو خطأ لكل سؤال قبل التصحيح.")
                 result.append(control.currentText())
             else:
                 result.append(control.text().strip())

@@ -63,6 +63,7 @@ class LunaAvatarHost(QWidget):
         self._view = None
         self._web_ready = False
         self._active = True
+        self._fps_cap = 45
         self._virtual_prop_status = {
             "active": False, "prop": None, "hand": None, "ikApplied": False
         }
@@ -79,9 +80,9 @@ class LunaAvatarHost(QWidget):
         else:
             self._stack.setCurrentWidget(self._controller)
             if not WEBENGINE_AVAILABLE:
-                self.setToolTip("عارض 3D اختياري: ثبّت PySide6-WebEngine؛ سيظل عارض Qt متاحًا.")
+                self.setToolTip("عارض 3D اختياري: ثبّت مكونات QtWebEngine؛ سيظل عارض Qt المتحرك متاحًا.")
             else:
-                self.setToolTip("ابنِ الواجهة المحلية من modules/avatar3d باستخدام npm run build.")
+                self.setToolTip("ابنِ الواجهة المحلية من luna_avatar3d باستخدام npm run build.")
 
         # AutoConnection executes immediately on the GUI thread and queues
         # requests emitted by ToolAgent/background workers onto this widget's thread.
@@ -176,6 +177,8 @@ class LunaAvatarHost(QWidget):
             self._stack.setCurrentWidget(self._view)
             if not self._bridge_timer.isActive():
                 self._bridge_timer.start()
+            self.set_frame_budget_fps(self._fps_cap)
+            self.set_frame_budget_paused(False)
             self.rendererModeChanged.emit(self.renderer_mode)
             self._sync_frame_to_web()
             self._dispatch_pending_model()
@@ -434,15 +437,35 @@ class LunaAvatarHost(QWidget):
             "renderer_ready": bool(self._active and self._web_ready and self._view is not None),
         }
 
-    def set_performance_budget(self, frame_interval_ms: int) -> None:
-        """Cap bridge updates so the 3D page follows the selected avatar profile."""
+    def set_performance_budget(self, profile) -> None:
+        """Apply the same conservative profile to Qt motion and the 3D bridge."""
+        if hasattr(profile, "behavior_tick_ms"):
+            frame_interval_ms = int(profile.behavior_tick_ms)
+            behavior_tick_ms = int(profile.behavior_tick_ms)
+            effects_level = int(profile.effects_level)
+            idle_motion = str(profile.idle_motion)
+            viseme_smoothing_ms = int(profile.viseme_smoothing_ms)
+        else:
+            frame_interval_ms = max(16, min(100, int(profile)))
+            behavior_tick_ms = frame_interval_ms
+            effects_level = 0
+            idle_motion = "reduced"
+            viseme_smoothing_ms = 70
         timer = getattr(self, "_bridge_timer", None)
         if timer is not None:
-            timer.setInterval(max(16, min(100, int(frame_interval_ms))))
+            timer.setInterval(max(16, min(100, frame_interval_ms)))
+        self._controller.set_performance_budget(
+            frame_interval_ms,
+            behavior_tick_ms,
+            effects_level=effects_level,
+            idle_motion=idle_motion,
+            viseme_smoothing_ms=viseme_smoothing_ms,
+        )
 
     def set_frame_budget_fps(self, fps_cap: int) -> bool:
         """Cap the real TalkingHead RAF loop on the 3D page (10-60 fps)."""
         fps = max(10, min(60, int(fps_cap)))
+        self._fps_cap = fps
         return self._dispatch_avatar_script(
             "window.VEIOAvatar && window.VEIOAvatar.setFrameBudget("
             + "{'fpsCap': " + str(fps) + "});"

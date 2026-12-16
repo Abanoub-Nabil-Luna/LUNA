@@ -2035,7 +2035,9 @@ class LunaWindow(QWidget):
         self.tabs.addTab(WorkspacePage(self), "مساحة العمل")
         self.tabs.addTab(self.chat_tab, "المحادثة")
 
-        self.memory_panel = MemoryPanel()
+        self.memory_panel = QTabWidget()
+        self.memory_panel.addTab(MemoryPanel(), "الذاكرة اليدوية")
+        self.memory_panel.addTab(MemoryCenterWidget(memory_service()), "الذاكرة المتقدمة")
         self.memory_tab_index = self.tabs.addTab(self.memory_panel, "الذاكرة")
         main.addWidget(self.tabs, 1)
 

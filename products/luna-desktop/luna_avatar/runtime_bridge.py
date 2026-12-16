@@ -31,8 +31,11 @@ VALID_GESTURES = frozenset({"wave", "jump", "nod", "tilt", "look_around", "clapp
 
 # نشاط Runtime موحد → (حالة، شعور، إيماءة). القيم اختيارية.
 ACTIVITY_REACTIONS: dict[str, dict[str, str]] = {
+    "ready": {"state": "ready"},
     "listening": {"state": "listening"},
     "thinking": {"state": "thinking"},
+    "speaking": {"state": "speaking", "emotion": "relaxed"},
+    "executing": {"state": "thinking", "emotion": "focused"},
     "searching": {"state": "thinking", "emotion": "curious"},
     "reading_file": {"state": "thinking", "emotion": "focused"},
     "team_running": {"state": "thinking", "emotion": "focused"},

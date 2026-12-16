@@ -1,0 +1,16 @@
+{
+  "name": "@met4citizen/talkinghead",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "main": "modules/talkinghead.mjs",
+  "files": [
+    "README.md",
+    "LICENSE",
+    "modules/*"
+  ],
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "upstreamTag": "v1.7.0"
+}

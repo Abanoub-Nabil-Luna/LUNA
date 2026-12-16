@@ -1213,7 +1213,7 @@ window.addEventListener("drop", (event) => {
   if (file) loadModelFile(file);
 });
 
-window.LUNAAvatar = {
+window.VEIOAvatar = {
   applyState,
   loadModelFile,
   loadModelBase64,
@@ -1301,7 +1301,7 @@ if (webglAvailable) {
 }
 
 window.addEventListener("beforeunload", () => {
-  window.LUNAAvatar.dispose();
+  window.VEIOAvatar.dispose();
 });
 
 document.addEventListener("visibilitychange", () => {

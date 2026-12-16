@@ -1,0 +1,37 @@
+{
+  "name": "veio-luna-avatar3d",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/prepare-luna-model.mjs && vite build && node scripts/inline-assets.mjs",
+    "dev": "node scripts/prepare-luna-model.mjs && vite --host 127.0.0.1",
+    "test": "node scripts/prepare-luna-model.mjs && vitest run vendor/motion-engine/test src",
+    "test:motion": "npm test",
+    "test:contract": "vitest run src/luna-glb-contract.test.js",
+    "test:natural": "vitest run src/behavior-bridge.test.js src/human-motion-bridge.test.js src/natural-motion-ownership.test.js",
+    "lab:motion": "node scripts/prepare-luna-model.mjs && vite --config vendor/motion-engine/lab/vite.config.js",
+    "lint:motion": "eslint --config vendor/motion-engine/eslint.config.js vendor/motion-engine/src vendor/motion-engine/test",
+    "format:check:motion": "prettier --config vendor/motion-engine/.prettierrc.json --check vendor/motion-engine/src vendor/motion-engine/test vendor/motion-engine/lab",
+    "prepare:model": "node scripts/prepare-luna-model.mjs",
+    "validate:final": "node scripts/validate-luna-final-model.mjs",
+    "prepare:aria-candidate": "node scripts/prepare-aria-candidate.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "sharp": "^0.35.6",
+    "talkinghead": "file:vendor/talkinghead",
+    "typescript": "^7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -11,6 +11,7 @@ PowerPoint، Excel، الصور، والنصوص — مع الاحتفاظ بع�
 from __future__ import annotations
 
 from pathlib import Path
+import tempfile
 
 
 class MediaStudyError(RuntimeError):
@@ -23,6 +24,41 @@ STUDY_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".we
 
 _STUDY_MAX_CHARS = 120000
 _STUDY_MAX_BYTES = 35 * 1024 * 1024
+
+def _ocr_pdf_pages(path: Path, page_indices: list[int]) -> dict[int, str]:
+    """Render selected PDF pages locally and OCR them through LUNA's OCRReader."""
+    try:
+        import pypdfium2 as pdfium
+        from luna_integrations.ocr import OCRReader
+    except ImportError as exc:
+        raise MediaStudyError(
+            "قراءة صفحات PDF المصوّرة تحتاج pypdfium2 بالإضافة إلى متطلبات OCR الاختيارية."
+        ) from exc
+    reader = OCRReader()
+    result: dict[int, str] = {}
+    document = pdfium.PdfDocument(str(path))
+    try:
+        for index in page_indices[:40]:
+            temporary = None
+            try:
+                page = document[index]
+                bitmap = page.render(scale=1.5)
+                image = bitmap.to_pil()
+                with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as handle:
+                    temporary = Path(handle.name)
+                image.save(temporary, format="PNG")
+                text = reader.read(temporary).strip()
+                if text:
+                    result[index] = text
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
+    finally:
+        close = getattr(document, "close", None)
+        if callable(close):
+            close()
+    return result
+
 
 
 def read_pdf(path: str | Path) -> str:
@@ -41,41 +77,31 @@ def read_pdf(path: str | Path) -> str:
     # لا نعد علامات الصفحات نصًا فعليًا؛ وإلا سيتجاوز PDF المصوّر مرحلة OCR.
     extracted_chars = sum(len(value) for value in page_texts)
     if extracted_chars < 20:
-        # جرّب OCR محليًا للصفحات المصوّرة بدل الفشل مباشرةً. لا يرفع أي صفحة إلى خدمة خارجية.
+        # OCR محلي اختياري للصفحات المصوّرة؛ لا تُرسل الصفحات لأي خدمة خارجية.
         try:
-            from luna_integrations.documents import DocumentReader
-            ocr_text = DocumentReader().read(path)
-            if not ocr_text or ocr_text.startswith((
-                "لم أتمكن من استخراج نص", "لم يتم العثور على نص"
-            )):
-                raise RuntimeError(ocr_text or "لم ينتج OCR نصًا.")
-            text = ocr_text
+            ocr_pages = _ocr_pdf_pages(path, list(range(min(40, len(page_texts)))))
+            text = "\\n\\n".join(
+                f"[صفحة {index + 1}]\\n{value}" for index, value in sorted(ocr_pages.items())
+            )
+            if not text.strip():
+                raise MediaStudyError("لم ينتج OCR المحلي نصًا من صفحات PDF المصوّرة.")
+        except MediaStudyError:
+            raise
         except Exception as exc:
-            detail = str(exc).strip()
-            raise MediaStudyError(
-                "الـPDF لا يحتوي طبقة نصية قابلة للاستخراج. لقراءة الصفحات المصوّرة ثبّت "
-                "pypdfium2 وpytesseract وبرنامج Tesseract OCR مع اللغتين العربية والإنجليزية. "
-                + (f"التفاصيل: {detail[:250]}" if detail else "")
-            ) from None
+            raise MediaStudyError(f"تعذر OCR المحلي لصفحات PDF: {str(exc)[:220]}") from None
     else:
-        # في ملفات PDF المختلطة، حاول OCR للصفحات الفارغة فقط دون إهدار النص الأصلي.
+        # في ملفات PDF المختلطة، نفّذ OCR للصفحات الفارغة فقط.
         missing_pages = [i for i, value in enumerate(page_texts[:40]) if len(value) < 12]
         if missing_pages:
             try:
-                from lok_capabilities import DocumentReader
-                ocr_text = ""
-                import re as _re
-                ocr_pages = {}
-                for match in _re.finditer(r"\[صفحة\s+(\d+)\]\s*\n(.*?)(?=\n\s*\[صفحة\s+\d+\]|\Z)", ocr_text, _re.S):
-                    ocr_pages[int(match.group(1)) - 1] = match.group(2).strip()
-                for index in missing_pages:
-                    if ocr_pages.get(index):
-                        page_texts[index] = ocr_pages[index]
+                ocr_pages = _ocr_pdf_pages(path, missing_pages)
+                for index, value in ocr_pages.items():
+                    page_texts[index] = value
             except Exception:
                 # وجود صفحات ممسوحة لا يمنع استخدام بقية النص القابل للاستخراج.
                 pass
-        text = "\n\n".join(
-            f"[صفحة {i + 1}]\n{value}" for i, value in enumerate(page_texts) if value
+        text = "\\n\\n".join(
+            f"[صفحة {i + 1}]\\n{value}" for i, value in enumerate(page_texts) if value
         )
     return str(text)[:_STUDY_MAX_CHARS]
 

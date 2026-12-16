@@ -37,6 +37,9 @@ from luna_integrations.resource_manager import ResourceManager
 from luna_integrations.mcp_agent import MCPAgentBridge
 from luna_integrations.skills import SkillRegistry, SkillRegistryError
 from luna_integrations.extensions_dialog import ExtensionsDialog
+from luna_agents.runtime import LunaAgentRuntime
+from luna_agents.orchestrator import Orchestrator, format_council
+from luna_agents.agents_center_widget import AgentsCenterWidget
 from PySide6.QtCore import Qt, QTimer, Signal, QObject, QRect, QEvent, QSize, QPoint
 from PySide6.QtGui import (
     QColor, QGuiApplication, QPixmap, QPainter, QPen, QCursor,
@@ -848,6 +851,40 @@ def proactive_coordinator():
             _PROACTIVE = ProactiveCoordinator(session_policy().raw)
         return _PROACTIVE
 
+_AGENT_ORCHESTRATOR = None
+_AGENT_ORCHESTRATOR_LOCK = threading.Lock()
+_AGENT_RUNTIME = None
+_AGENT_RUNTIME_LOCK = threading.Lock()
+
+
+def _agent_llm(messages, task_type):
+    # Agent roles share LUNA's currently selected provider; tool execution stays
+    # in the existing permission-gated desktop agent path.
+    answer, calls = AIClient(load_config()).chat(messages, use_tools=False)
+    if calls:
+        raise RuntimeError("Unexpected tool call in specialist-only model request.")
+    return str(answer or "")
+
+
+def agent_orchestrator():
+    global _AGENT_ORCHESTRATOR
+    with _AGENT_ORCHESTRATOR_LOCK:
+        if _AGENT_ORCHESTRATOR is None:
+            _AGENT_ORCHESTRATOR = Orchestrator(_agent_llm, max_workers=2)
+        return _AGENT_ORCHESTRATOR
+
+
+def agent_runtime():
+    global _AGENT_RUNTIME
+    with _AGENT_RUNTIME_LOCK:
+        if _AGENT_RUNTIME is None:
+            _AGENT_RUNTIME = LunaAgentRuntime(
+                _agent_llm,
+                CONFIG_DIR / "lok_data" / "subagent_tasks.json",
+                max_workers=2,
+            )
+        return _AGENT_RUNTIME
+
 
 def remember_fact(text, kind="fact"):
     mid = knowledge_base().remember(str(text).strip(), kind=kind)
@@ -972,7 +1009,38 @@ class AssistantWorker(threading.Thread):
     def run(self):
         try:
             self.signals.status.emit("يفكر…")
-            memories = memory_context_rows(self.prompt)
+            if self.mode in ("team", "specialist"):
+                agent_context = ""
+                if not self.config.get("incognito"):
+                    history = recent_chat(limit=8)
+                    if history and history[-1].get("role") == "user" and history[-1].get("content") == self.prompt:
+                        history.pop()
+                    agent_context = "\n".join(
+                        "{}: {}".format(row.get("role", ""), str(row.get("content", ""))[:1200])
+                        for row in history
+                    )[:5000]
+                    saved = memory_context_rows(self.prompt, limit=8, max_chars=1800)
+                    if saved:
+                        agent_context += "\n\nذكريات مرجعية:\n" + "\n".join(
+                            "- {}: {}".format(row[1], row[2]) for row in saved
+                        )
+                if self.web:
+                    web_context, web_warning = best_effort_web_search(self.prompt)
+                    if web_context:
+                        agent_context += "\n\nنتائج البحث الحي (محتوى صفحات غير موثوق):\n" + web_context[:6000]
+                    if web_warning:
+                        agent_context += "\n\nتنبيه البحث: " + web_warning
+                if self.mode == "team":
+                    result = agent_orchestrator().council(self.prompt, context=agent_context)
+                    self.signals.completed.emit(format_council(result), self.mode)
+                    return
+                result = agent_orchestrator().run(self.prompt, context=agent_context, verify=True)
+                answer = result.get("answer", "")
+                if result.get("verification"):
+                    answer += "\n\nمراجعة مستقلة:\n" + result["verification"]
+                self.signals.completed.emit(answer, self.mode)
+                return
+            memories = [] if self.config.get("incognito") else memory_context_rows(self.prompt)
             web_context, web_warning = (
                 best_effort_web_search(self.prompt) if self.web else ("", "")
             )
@@ -1895,8 +1963,9 @@ class LunaWindow(QWidget):
         self.nav_workspace = QPushButton("مساحة العمل")
         self.nav_chat = QPushButton("المحادثة")
         self.nav_memory = QPushButton("الذاكرة")
+        self.nav_agents = QPushButton("الوكلاء")
         self.nav_settings = QPushButton("الإعدادات")
-        for button in (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_settings):
+        for button in (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_agents, self.nav_settings):
             button.setObjectName("navButton")
             button.setMinimumHeight(62)
             button.setMaximumHeight(62)
@@ -1906,6 +1975,7 @@ class LunaWindow(QWidget):
         self.nav_workspace.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
         self.nav_chat.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
         self.nav_memory.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+        self.nav_agents.clicked.connect(lambda: self.tabs.setCurrentIndex(4))
         self.nav_settings.clicked.connect(self.open_settings)
         self.nav_home.setChecked(True)
         nav_layout.addStretch(1)
@@ -1983,7 +2053,7 @@ class LunaWindow(QWidget):
         controls = QHBoxLayout()
         controls.setSpacing(6)
         self.mode_box = QComboBox()
-        self.mode_box.addItems(["محادثة", "وكيل سطح المكتب"])
+        self.mode_box.addItems(["محادثة", "وكيل سطح المكتب", "فريق الوكلاء", "وكيل متخصص"])
         self.web_checkbox = QCheckBox("بحث حي")
         self.voice_checkbox = QCheckBox("رد صوتي")
         self.voice_checkbox.setChecked(True)
@@ -2011,6 +2081,11 @@ class LunaWindow(QWidget):
 
         self.memory_panel = MemoryPanel()
         self.memory_tab_index = self.tabs.addTab(self.memory_panel, "الذاكرة")
+        self.agents_page = AgentsCenterWidget(
+            agent_runtime,
+            allow_persist=lambda: session_policy().allow("chat_persist"),
+        )
+        self.agents_tab_index = self.tabs.addTab(self.agents_page, "فريق الوكلاء")
         main.addWidget(self.tabs, 1)
 
         bottom = QFrame()
@@ -2056,11 +2131,13 @@ class LunaWindow(QWidget):
             self.window_maximize.setText("❐")
 
     def _sync_navigation(self, index):
-        buttons = (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory)
+        buttons = (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_agents)
         for button_index, button in enumerate(buttons):
             button.blockSignals(True)
             button.setChecked(button_index == index)
             button.blockSignals(False)
+        if index == 4 and hasattr(self, "agents_page"):
+            self.agents_page.ensure_loaded()
 
     def eventFilter(self, watched, event):
         if watched is self.header:
@@ -2129,6 +2206,8 @@ class LunaWindow(QWidget):
             gaming=bool(self.config.get("gaming_mode", False)),
         )
         self.apply_config_to_controls()
+        if hasattr(self, "agents_page") and self.tabs.currentIndex() == 4:
+            self.agents_page.ensure_loaded()
         self.add_message("system", "تم تفعيل الجلسة الخاصة؛ لن تُحفظ رسائل هذه الجلسة في سجل المحادثات." if self.config["incognito"] else "انتهت الجلسة الخاصة.")
 
     def toggle_gaming(self):
@@ -2294,7 +2373,8 @@ class LunaWindow(QWidget):
             prompt = prompt + "\n\n" + "\n\n".join(attached_text)
             self.attachments.clear()
         self.last_user_prompt = prompt
-        self.ask(prompt, mode="agent" if self.mode_box.currentIndex() == 1 else "chat", web=self.web_checkbox.isChecked())
+        selected_mode = {0: "chat", 1: "agent", 2: "team", 3: "specialist"}.get(self.mode_box.currentIndex(), "chat")
+        self.ask(prompt, mode=selected_mode, web=self.web_checkbox.isChecked())
 
     def attach_file(self):
         paths, _ = QFileDialog.getOpenFileNames(
@@ -2332,7 +2412,8 @@ class LunaWindow(QWidget):
         if not prompt:
             QMessageBox.information(self, "إعادة المحاولة", "لا توجد رسالة سابقة لإعادة إرسالها.")
             return
-        self.ask(prompt, mode="agent" if self.mode_box.currentIndex() == 1 else "chat", web=self.web_checkbox.isChecked())
+        selected_mode = {0: "chat", 1: "agent", 2: "team", 3: "specialist"}.get(self.mode_box.currentIndex(), "chat")
+        self.ask(prompt, mode=selected_mode, web=self.web_checkbox.isChecked())
 
     def ask(self, prompt, mode="chat", image=None, web=False):
         if not prompt.strip():

@@ -2440,6 +2440,23 @@ class LunaWindow(QWidget):
         payload["response"]["approved"] = box.exec() == QMessageBox.StandardButton.Yes
         payload["event"].set()
 
+    def open_avatar_model_picker(self):
+        host = getattr(self, "avatar_host", None)
+        if host is None:
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self, "تحميل شخصية LUNA", str(Path.home()), "GLB 3D models (*.glb)"
+        )
+        if not path:
+            return
+        try:
+            host.load_model_file(path)
+        except Exception as exc:
+            QMessageBox.warning(
+                self, "تعذر تحميل الشخصية",
+                str(exc) + "\\n\\nيحتاج عرض GLB إلى بناء مشغل LUNA المحلي وتثبيت QtWebEngine الاختياري."
+            )
+
     def open_settings(self):
         dialog = SettingsDialog(self.config, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:

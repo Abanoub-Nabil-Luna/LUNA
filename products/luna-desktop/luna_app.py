@@ -1728,7 +1728,7 @@ class HomePage(QWidget):
         window.avatar_host = self.avatar_host
         window.avatar_bridge = AvatarRuntimeBridge(self.avatar_host)
         avatar_profile = resolve_profile(total_ram_gb=8.0)
-        self.avatar_host.set_performance_budget(avatar_profile.behavior_tick_ms)
+        self.avatar_host.set_performance_budget(avatar_profile)
         self.avatar_host.set_frame_budget_fps(avatar_profile.renderer_fps_cap)
         self.avatar_host.contextMenuRequested.connect(window.open_avatar_model_picker)
         self.avatar_host.set_state("ready")

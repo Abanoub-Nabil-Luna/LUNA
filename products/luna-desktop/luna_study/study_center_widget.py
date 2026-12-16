@@ -9,11 +9,69 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTabWidget,
     QListWidget, QListWidgetItem, QTextEdit, QLineEdit, QComboBox,
     QFileDialog, QMessageBox, QInputDialog, QFormLayout, QSpinBox,
+    QDialog, QDialogButtonBox, QScrollArea,
 )
 
 from .loky_study_suite import StudySuite, StudySuiteError
 from .study_center import StudyCenter
 from .loky_study_ingest import read_study_document
+
+
+
+class QuizDialog(QDialog):
+    """Interactive quiz runner; grading remains in StudySuite."""
+    def __init__(self, quiz: dict, parent=None):
+        super().__init__(parent)
+        self.quiz = quiz
+        self.controls = []
+        self.setWindowTitle("اختبار — " + str(quiz.get("source_name", "مادة")))
+        self.resize(760, 650)
+        root = QVBoxLayout(self)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        form = QFormLayout(body)
+        for number, question in enumerate(quiz.get("questions", []), 1):
+            qtype = question.get("type", "short_answer")
+            prompt = QLabel(f"{number}. {question.get('question', '')}")
+            prompt.setWordWrap(True)
+            if qtype == "mcq":
+                control = QComboBox()
+                control.addItems([str(x) for x in question.get("options", [])])
+                if not control.count():
+                    control.addItem("لا توجد اختيارات")
+            elif qtype == "true_false":
+                control = QComboBox()
+                control.addItems(["اختر الإجابة", "صح", "خطأ"])
+            else:
+                control = QLineEdit()
+                if qtype == "multi_select":
+                    control.setPlaceholderText("أرقام الاختيارات مفصولة بفواصل، مثال: 0,2")
+                elif qtype in {"ordering", "matching"}:
+                    control.setPlaceholderText("أدخل ترتيب/توصيل الأرقام مفصولة بفواصل، مثال: 1,3,2")
+                else:
+                    control.setPlaceholderText("اكتب إجابتك")
+            form.addRow(prompt, control)
+            self.controls.append((qtype, control))
+        scroll.setWidget(body)
+        root.addWidget(scroll, 1)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Submit | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        root.addWidget(buttons)
+
+    def answers(self):
+        result = []
+        for qtype, control in self.controls:
+            if qtype == "mcq":
+                result.append(control.currentIndex())
+            elif qtype == "true_false":
+                result.append(control.currentText())
+            else:
+                result.append(control.text().strip())
+        return result
 
 
 class StudyCenterWidget(QWidget):
@@ -384,6 +442,14 @@ class StudyCenterWidget(QWidget):
         try:
             quiz = self.suite.generate_quiz(source_id, count=10, difficulty="متوسط")
             self._active_quiz = quiz
-            self.quiz_output.setPlainText(self._pretty(quiz))
+            dialog = QuizDialog(quiz, self)
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                result = self.suite.grade_quiz(quiz["id"], dialog.answers())
+                self.quiz_output.setPlainText(self._pretty(result))
+                self.refresh_all()
+            else:
+                self.quiz_output.setPlainText(
+                    "تم إنشاء الاختبار ولم يتم تصحيحه. يمكنك إنشاء اختبار جديد لاحقًا."
+                )
         except Exception as exc:
             QMessageBox.warning(self, "إنشاء الاختبار", str(exc))

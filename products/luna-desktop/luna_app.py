@@ -37,6 +37,9 @@ from luna_integrations.resource_manager import ResourceManager
 from luna_integrations.mcp_agent import MCPAgentBridge
 from luna_integrations.skills import SkillRegistry, SkillRegistryError
 from luna_integrations.extensions_dialog import ExtensionsDialog
+from luna_avatar.host import LunaAvatarHost
+from luna_avatar.runtime_bridge import AvatarRuntimeBridge
+from luna_avatar.performance import resolve_profile
 from PySide6.QtCore import Qt, QTimer, Signal, QObject, QRect, QEvent, QSize, QPoint
 from PySide6.QtGui import (
     QColor, QGuiApplication, QPixmap, QPainter, QPen, QCursor,
@@ -1721,7 +1724,15 @@ class HomePage(QWidget):
 
         orb_row = QHBoxLayout()
         orb_row.addStretch(1)
-        orb_row.addWidget(LunaOrb(), 0, Qt.AlignmentFlag.AlignCenter)
+        self.avatar_host = LunaAvatarHost()
+        window.avatar_host = self.avatar_host
+        window.avatar_bridge = AvatarRuntimeBridge(self.avatar_host)
+        avatar_profile = resolve_profile(total_ram_gb=8.0)
+        self.avatar_host.set_performance_budget(avatar_profile.behavior_tick_ms)
+        self.avatar_host.set_frame_budget_fps(avatar_profile.renderer_fps_cap)
+        self.avatar_host.contextMenuRequested.connect(window.open_avatar_model_picker)
+        self.avatar_host.set_state("ready")
+        orb_row.addWidget(self.avatar_host, 0, Qt.AlignmentFlag.AlignCenter)
         orb_row.addStretch(1)
         layout.addLayout(orb_row)
         cta = QPushButton("↗ ابدأ المحادثة")
@@ -2209,6 +2220,20 @@ class LunaWindow(QWidget):
     def set_status(self, text):
         self.status_label.setText("● " + text)
         self.island.setText("LUNA  •  " + text)
+        bridge = getattr(self, "avatar_bridge", None)
+        if bridge is not None:
+            activity = "idle"
+            if "يفكر" in str(text):
+                activity = "thinking"
+            elif "ينفذ" in str(text):
+                activity = "executing"
+            elif "يتحدث" in str(text):
+                activity = "speaking"
+            elif "يستمع" in str(text):
+                activity = "listening"
+            elif "تعذر" in str(text) or "خطأ" in str(text):
+                activity = "task_failed"
+            bridge.announce(activity)
         if text != "جاهز":
             self.header.setStyleSheet("QFrame#header {{ border: 2px solid {}; border-radius: 16px; }}".format(THEMES[self.config["theme"]]["accent"]))
             if not TEST_MODE:
@@ -2294,6 +2319,9 @@ class LunaWindow(QWidget):
             prompt = prompt + "\n\n" + "\n\n".join(attached_text)
             self.attachments.clear()
         self.last_user_prompt = prompt
+        avatar_host = getattr(self, "avatar_host", None)
+        if avatar_host is not None:
+            avatar_host.observe_user_text(prompt)
         self.ask(prompt, mode="agent" if self.mode_box.currentIndex() == 1 else "chat", web=self.web_checkbox.isChecked())
 
     def attach_file(self):
@@ -2349,6 +2377,13 @@ class LunaWindow(QWidget):
         worker.join()
         self.workers.discard(worker)
 
+    def _speak_with_avatar(self, text, cloud_tts_consent=False):
+        self.signals.status.emit("يتحدث…")
+        try:
+            VoiceOutput.speak(text, cloud_tts_consent)
+        finally:
+            self.signals.status.emit("جاهز")
+
     def on_completed(self, answer, mode):
         if mode == "proactive":
             self.proactive_running = False
@@ -2361,12 +2396,18 @@ class LunaWindow(QWidget):
             return
         self._last_answer = answer
         self.add_message("assistant", answer or "(لم يُرجع النموذج نصًا.)")
+        avatar_host = getattr(self, "avatar_host", None)
+        if avatar_host is not None:
+            avatar_host.observe_avatar_text(answer or "")
+        avatar_bridge = getattr(self, "avatar_bridge", None)
+        if avatar_bridge is not None:
+            avatar_bridge.announce("task_completed")
         if self.config.get("voice_enabled"):
             spoken = answer
             if self.config.get("gaming_mode"):
                 spoken = answer.split("\n", 1)[0][:220]
             threading.Thread(
-                target=VoiceOutput.speak,
+                target=self._speak_with_avatar,
                 args=(spoken, self.config.get("cloud_tts_consent", False)),
                 daemon=True,
             ).start()

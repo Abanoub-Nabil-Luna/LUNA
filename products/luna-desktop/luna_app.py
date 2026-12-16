@@ -36,6 +36,7 @@ from luna_integrations.voice_engine import VoiceEngine
 from luna_integrations.resource_manager import ResourceManager
 from luna_integrations.mcp_agent import MCPAgentBridge
 from luna_integrations.skills import SkillRegistry, SkillRegistryError
+from luna_study.study_center_widget import StudyCenterWidget
 from PySide6.QtCore import Qt, QTimer, Signal, QObject, QRect, QEvent, QSize, QPoint
 from PySide6.QtGui import (
     QColor, QGuiApplication, QPixmap, QPainter, QPen, QCursor,
@@ -1887,8 +1888,9 @@ class LunaWindow(QWidget):
         self.nav_workspace = QPushButton("مساحة العمل")
         self.nav_chat = QPushButton("المحادثة")
         self.nav_memory = QPushButton("الذاكرة")
+        self.nav_study = QPushButton("الدراسة")
         self.nav_settings = QPushButton("الإعدادات")
-        for button in (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_settings):
+        for button in (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_study, self.nav_settings):
             button.setObjectName("navButton")
             button.setMinimumHeight(62)
             button.setMaximumHeight(62)
@@ -1898,6 +1900,7 @@ class LunaWindow(QWidget):
         self.nav_workspace.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
         self.nav_chat.clicked.connect(lambda: self.tabs.setCurrentIndex(2))
         self.nav_memory.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
+        self.nav_study.clicked.connect(lambda: self.tabs.setCurrentIndex(4))
         self.nav_settings.clicked.connect(self.open_settings)
         self.nav_home.setChecked(True)
         nav_layout.addStretch(1)
@@ -2003,6 +2006,8 @@ class LunaWindow(QWidget):
 
         self.memory_panel = MemoryPanel()
         self.memory_tab_index = self.tabs.addTab(self.memory_panel, "الذاكرة")
+        self.study_page = StudyCenterWidget(CONFIG_DIR, llm=self._study_llm, parent=self)
+        self.study_tab_index = self.tabs.addTab(self.study_page, "مركز الدراسة")
         main.addWidget(self.tabs, 1)
 
         bottom = QFrame()
@@ -2048,7 +2053,7 @@ class LunaWindow(QWidget):
             self.window_maximize.setText("❐")
 
     def _sync_navigation(self, index):
-        buttons = (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory)
+        buttons = (self.nav_home, self.nav_workspace, self.nav_chat, self.nav_memory, self.nav_study)
         for button_index, button in enumerate(buttons):
             button.blockSignals(True)
             button.setChecked(button_index == index)
@@ -2390,6 +2395,14 @@ class LunaWindow(QWidget):
         box.setDefaultButton(QMessageBox.StandardButton.No)
         payload["response"]["approved"] = box.exec() == QMessageBox.StandardButton.Yes
         payload["event"].set()
+
+    def _study_llm(self, messages, purpose="study", max_tokens=1800):
+        """Use LUNA's selected provider for explicit study requests only."""
+        client = AIClient(self.config)
+        answer, calls = client.chat(messages, use_tools=False)
+        if calls:
+            raise RuntimeError("أعاد مزود النموذج أدوات غير متوقعة في مسار الدراسة.")
+        return answer
 
     def open_settings(self):
         dialog = SettingsDialog(self.config, self)

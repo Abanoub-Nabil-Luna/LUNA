@@ -109,6 +109,12 @@ class AgentsCenterWidget(QWidget):
         split.setSizes([420, 520])
         root.addWidget(split, 1)
 
+    def _persistence_allowed(self):
+        try:
+            return bool(self.allow_persist())
+        except Exception:
+            return False
+
     def _set_persist_controls(self, enabled):
         for control in (
             self.role_box, self.task_input, self.context_input,
@@ -117,10 +123,7 @@ class AgentsCenterWidget(QWidget):
             control.setEnabled(bool(enabled))
 
     def ensure_loaded(self):
-        try:
-            allowed = bool(self.allow_persist())
-        except Exception:
-            allowed = False
+        allowed = self._persistence_allowed()
         if not allowed:
             self._set_persist_controls(False)
             self.task_list.clear()
@@ -141,6 +144,9 @@ class AgentsCenterWidget(QWidget):
         self.refresh()
 
     def refresh(self):
+        if not self._persistence_allowed():
+            self.ensure_loaded()
+            return
         if not self._loaded or self.runtime is None:
             return
         self.task_list.clear()
@@ -171,6 +177,9 @@ class AgentsCenterWidget(QWidget):
             self.result_view.setPlainText("تعذر قراءة المهمة: " + type(exc).__name__)
 
     def create_task(self):
+        if not self._persistence_allowed():
+            self.ensure_loaded()
+            return
         if not self._loaded or self.runtime is None:
             self.ensure_loaded()
             if not self._loaded:
@@ -208,6 +217,7 @@ class AgentsCenterWidget(QWidget):
         self.runner.start()
 
     def _on_run_completed(self, row):
+        task_id = self._selected_id
         self.run_button.setEnabled(True)
         self.result_view.setPlainText(
             "المهمة: " + row.get("task", "") +
@@ -218,7 +228,7 @@ class AgentsCenterWidget(QWidget):
         self.refresh()
         for index in range(self.task_list.count()):
             item = self.task_list.item(index)
-            if item.data(Qt.ItemDataRole.UserRole) == self._selected_id:
+            if item.data(Qt.ItemDataRole.UserRole) == task_id:
                 self.task_list.setCurrentItem(item)
                 break
 
@@ -229,6 +239,9 @@ class AgentsCenterWidget(QWidget):
         self.refresh()
 
     def cancel_selected(self):
+        if not self._persistence_allowed():
+            self.ensure_loaded()
+            return
         if not self._selected_id or self.runtime is None:
             return
         try:

@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
 from luna_memory.service import MemoryService
 from luna_memory.semantic_memory import SemanticMemory
 from luna_memory.daily_memory import DailyAdaptiveMemory
-from luna_memory.context_manager import ContextManager, call_with_shrink
+from luna_memory.context_manager import ContextManager
 
 
 def test_semantic_memory_requires_explicit_remember_instruction(tmp_path):
@@ -84,9 +84,10 @@ def test_context_manager_shrinks_long_context_without_mutating_original():
         {"role": "user", "content": "سياق طويل " * 500},
     ]
     original = messages[1]["content"]
-    shrunk = manager.shrink_messages(messages, max_tokens=80)
+    shrunk, report = manager.fit(messages, budget=700)
     assert messages[1]["content"] == original
-    assert len(shrunk[1]["content"]) < len(original)
+    assert len(shrunk[-1]["content"]) < len(original)
+    assert report["truncated"] >= 1
 
 
 def test_secret_detector_does_not_accept_credentials_as_memory(tmp_path):

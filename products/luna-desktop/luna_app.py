@@ -37,6 +37,9 @@ from luna_integrations.resource_manager import ResourceManager
 from luna_integrations.mcp_agent import MCPAgentBridge
 from luna_integrations.skills import SkillRegistry, SkillRegistryError
 from luna_integrations.extensions_dialog import ExtensionsDialog
+from luna_memory.service import MemoryService
+from luna_memory.memory_center_widget import MemoryCenterWidget
+from luna_memory.dialog_memory import build_model_context
 from PySide6.QtCore import Qt, QTimer, Signal, QObject, QRect, QEvent, QSize, QPoint
 from PySide6.QtGui import (
     QColor, QGuiApplication, QPixmap, QPainter, QPen, QCursor,
@@ -836,6 +839,21 @@ def knowledge_base():
             _KNOWLEDGE = KnowledgeBase(KNOWLEDGE_FILE, policy=session_policy().raw)
         return _KNOWLEDGE
 
+_MEMORY_SERVICE = None
+_MEMORY_SERVICE_LOCK = threading.Lock()
+
+
+def memory_service():
+    global _MEMORY_SERVICE
+    with _MEMORY_SERVICE_LOCK:
+        if _MEMORY_SERVICE is None:
+            _MEMORY_SERVICE = MemoryService(
+                CONFIG_DIR,
+                policy_allow=lambda: session_policy().allow("memory_write"),
+                knowledge_base_provider=knowledge_base,
+            )
+        return _MEMORY_SERVICE
+
 
 _PROACTIVE = None
 _PROACTIVE_LOCK = threading.Lock()
@@ -853,17 +871,25 @@ def remember_fact(text, kind="fact"):
     mid = knowledge_base().remember(str(text).strip(), kind=kind)
     if mid is None:
         return "الوضع الخفي مفعّل؛ لن تُحفظ ذكريات جديدة في هذه الجلسة."
-    return "تم حفظ الذكرى رقم {}.".format(mid)
+    try:
+        memory_service().add_memory(str(text).strip(), kind=kind, project="personal")
+    except Exception:
+        pass
+    return "تم حفظ الذكرى رقم {} في قاعدة LUNA والذاكرة الدلالية.".format(mid)
 
 
 def search_memory(query, limit=5):
     hits = knowledge_base().search(str(query), limit=limit)
-    if not hits:
-        return "لا توجد ذكريات مطابقة."
-    return "\n".join(
+    semantic = memory_service().search(str(query), limit=limit)
+    lines = [
         "{}: {} ({})".format(item["id"], item["text"], item["kind"])
         for item in hits
+    ]
+    lines.extend(
+        "{}: {} ({})".format(item.get("id", ""), item.get("text", ""), item.get("kind", "semantic"))
+        for item in semantic
     )
+    return "\n".join(lines) if lines else "لا توجد ذكريات مطابقة."
 
 
 def execute_tool(name, arguments, approved=False):

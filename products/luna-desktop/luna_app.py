@@ -1009,12 +1009,26 @@ class AssistantWorker(threading.Thread):
     def run(self):
         try:
             self.signals.status.emit("يفكر…")
-            if self.mode == "team":
-                result = agent_orchestrator().council(self.prompt)
-                self.signals.completed.emit(format_council(result), self.mode)
-                return
-            if self.mode == "specialist":
-                result = agent_orchestrator().run(self.prompt, verify=True)
+            if self.mode in ("team", "specialist"):
+                agent_context = ""
+                if not self.config.get("incognito"):
+                    history = recent_chat(limit=8)
+                    if history and history[-1].get("role") == "user" and history[-1].get("content") == self.prompt:
+                        history.pop()
+                    agent_context = "\\n".join(
+                        "{}: {}".format(row.get("role", ""), str(row.get("content", ""))[:1200])
+                        for row in history
+                    )[:5000]
+                    saved = memory_context_rows(self.prompt, limit=8, max_chars=1800)
+                    if saved:
+                        agent_context += "\\n\\nذكريات مرجعية:\\n" + "\\n".join(
+                            "- {}: {}".format(row[1], row[2]) for row in saved
+                        )
+                if self.mode == "team":
+                    result = agent_orchestrator().council(self.prompt, context=agent_context)
+                    self.signals.completed.emit(format_council(result), self.mode)
+                    return
+                result = agent_orchestrator().run(self.prompt, context=agent_context, verify=True)
                 answer = result.get("answer", "")
                 if result.get("verification"):
                     answer += "\\n\\nمراجعة مستقلة:\\n" + result["verification"]

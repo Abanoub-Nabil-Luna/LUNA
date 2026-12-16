@@ -45,11 +45,11 @@ def test_study_ingest_reads_plain_text_locally(tmp_path):
 def test_tutor_engine_normalizes_arabic_and_rejects_answer_leaking_hints():
     assert normalize_answer_text("أَنَّ القوةَ = الكتلة") == normalize_answer_text("ان القوة الكتله")
     assert safe_eval("2 * (3 + 4)") == 14
-    assert hint_leaks_answer("الإجابة هي 14", "14")
+    assert hint_leaks_answer("الإجابة هي 14", "14")[0]
 
 
 def test_knowledge_graph_rejects_cycles_and_returns_prerequisites():
     graph = KnowledgeGraph()
-    assert graph.link("فيزياء", "الحركة", "فيزياء", "القوة", "prerequisite_of")
+    assert graph.link("فيزياء", "الحركة", "فيزياء", "القوة", "prerequisite_of")["status"] == "linked"
     assert graph.prerequisites_of("فيزياء", "القوة")
-    assert not graph.link("فيزياء", "القوة", "فيزياء", "الحركة", "prerequisite_of")
+    assert graph.link("فيزياء", "القوة", "فيزياء", "الحركة", "prerequisite_of")["status"] == "cycle_rejected"

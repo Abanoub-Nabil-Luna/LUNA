@@ -35,6 +35,7 @@ from luna_integrations.browser_engine import BrowserEngine
 from luna_integrations.voice_engine import VoiceEngine
 from luna_integrations.resource_manager import ResourceManager
 from luna_integrations.mcp_agent import MCPAgentBridge
+from luna_integrations.skills import SkillRegistry, SkillRegistryError
 from PySide6.QtCore import Qt, QTimer, Signal, QObject, QRect, QEvent, QSize, QPoint
 from PySide6.QtGui import (
     QColor, QGuiApplication, QPixmap, QPainter, QPen, QCursor,
@@ -96,6 +97,20 @@ CONFIG_FILE = CONFIG_DIR / "config.json"
 DB_FILE = CONFIG_DIR / "luna_memory.db"
 TEST_MODE = "--test" in sys.argv
 CONFIG_LOAD_WARNING = ""
+
+BUILTIN_SKILLS_DIR = Path(__file__).resolve().parent / "skills"
+_SKILL_REGISTRY = None
+_SKILL_REGISTRY_SIGNATURE = None
+
+
+def skill_registry():
+    """Lazy, bounded local skills registry; skill scripts are never executed."""
+    global _SKILL_REGISTRY, _SKILL_REGISTRY_SIGNATURE
+    signature = (str(BUILTIN_SKILLS_DIR), str(CONFIG_DIR / "skills"))
+    if _SKILL_REGISTRY is None or _SKILL_REGISTRY_SIGNATURE != signature:
+        _SKILL_REGISTRY = SkillRegistry(builtin_roots=[BUILTIN_SKILLS_DIR], user_roots=[CONFIG_DIR / "skills"])
+        _SKILL_REGISTRY_SIGNATURE = signature
+    return _SKILL_REGISTRY
 DEFAULT_WAKE_HOTKEY = "ctrl+alt+l"
 
 
@@ -170,7 +185,7 @@ OPENAI_ENDPOINTS = {
 
 def load_config():
     defaults = {
-        "provider": "Gemini", "model": "gemini-2.5-flash", "theme": "LUNA Frost",
+        "provider": "Gemini", "model": "gemini-2.5-flash", "theme": "LUNA Frost", "active_skill": "",
         "persona": "ودود", "proactive_interval": 60, "proactive_enabled": False,
         "gaming_mode": False, "incognito": False, "focus_mode": False,
         "wake_word_enabled": False, "voice_enabled": True, "web_search_enabled": False,
@@ -953,6 +968,12 @@ class AssistantWorker(threading.Thread):
                 best_effort_web_search(self.prompt) if self.web else ("", "")
             )
             system = system_prompt(self.config, memories, web_context)
+            active_skill = str(self.config.get("active_skill", "") or "").strip()
+            if active_skill:
+                try:
+                    system += "\n\n" + skill_registry().read_skill(active_skill)
+                except SkillRegistryError as exc:
+                    system += "\n\nتعذر تفعيل المهارة المحفوظة: " + str(exc)
             if web_warning:
                 system += (
                     "\n\nتنبيه: تعذر البحث الحي. أجب اعتمادًا على المعلومات المتاحة "
@@ -1338,6 +1359,26 @@ class SettingsDialog(QDialog):
         integrations_layout.addStretch(1)
         tabs.addTab(integrations_tab, "التكاملات")
 
+        skills_tab = QWidget()
+        skills_layout = QVBoxLayout(skills_tab)
+        self.skill_enabled = QCheckBox("تفعيل مهارة مع رسائلي")
+        self.skill_enabled.setChecked(bool(config.get("active_skill", "")))
+        self.skill_choice = QComboBox()
+        self.skill_choice.addItem("بدون مهارة", "")
+        try:
+            for skill in skill_registry().list_skills():
+                self.skill_choice.addItem("{} — {}".format(skill["name"], skill["description"]), skill["name"])
+        except Exception:
+            pass
+        skill_index = self.skill_choice.findData(str(config.get("active_skill", "") or ""))
+        self.skill_choice.setCurrentIndex(max(0, skill_index))
+        skills_layout.addWidget(self.skill_enabled)
+        skills_layout.addWidget(QLabel("اختر مهارة ليتم تحميل تعليماتها عند إرسال الرسالة. تعليمات المهارات غير موثوقة ولا تمنح صلاحيات."))
+        skills_layout.addWidget(self.skill_choice)
+        skills_layout.addWidget(QLabel("المهارات المدمجة: الدراسة والبحث والصحة والتغذية والنوم والتمرين وإدارة الحياة ومراجعة المشروعات."))
+        skills_layout.addStretch(1)
+        tabs.addTab(skills_tab, "المهارات")
+
         layout.addWidget(tabs)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
@@ -1411,6 +1452,7 @@ class SettingsDialog(QDialog):
             "mcp_server_name": self.mcp_name.text().strip(),
             "mcp_server_command": self.mcp_command.text().strip(),
             "mcp_server_args": self.mcp_args.text().strip() or "[]",
+            "active_skill": self.skill_choice.currentData() if self.skill_enabled.isChecked() else "",
         }
 
 
@@ -2362,7 +2404,7 @@ class LunaWindow(QWidget):
                     "cloud_tts_consent", "incognito",
                     "gaming_mode", "proactive_enabled", "proactive_interval",
                     "mcp_server_enabled", "mcp_server_name", "mcp_server_command",
-                    "mcp_server_args",
+                    "mcp_server_args", "active_skill",
                 )
             })
             self.persist()

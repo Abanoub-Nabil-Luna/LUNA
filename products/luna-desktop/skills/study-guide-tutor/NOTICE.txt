@@ -1,0 +1,35 @@
+study-guide-tutor-skill
+Copyright 2026 bassem-elsodany
+https://github.com/bassem-elsodany/study-guide-tutor-skill
+
+This product includes study-guide-tutor-skill, created by bassem-elsodany.
+
+If you redistribute this work, or a modified version of it, the Apache License 2.0 (see LICENSE) asks you to:
+  - keep the LICENSE file and this NOTICE file, including the attribution above;
+  - state clearly which files you changed;
+  - not use the name or marks of the author to endorse your version without permission.
+A link to the original repository in your own README is the friendliest way to meet the spirit of this.
+
+# Notices
+
+## Third-party content
+
+None. The skill, references, scripts, agents, commands and the example and test courses under `examples/` and `tests/fixtures/` are original work.
+
+## Methods the skill draws on
+
+The ideas below are well-known learning-science findings, cited as ideas and not as copied text: retrieval practice (active recall), spaced repetition, interleaving, and worked-example teaching. See `skills/study-guide-tutor-skill/references/learning-science.md`.
+
+## Optional tools the scripts can call (not bundled)
+
+| Tool | Licence | Used by |
+|---|---|---|
+| `pdftotext` (poppler) | GPL-2.0-or-later | `source_text.py`, when installed |
+| `mmdc` (Mermaid CLI) | MIT | `make_glance.py` (validates diagrams) and `make_player.py` (draws them in the Lesson tab), when installed |
+| `pypdf` / `PyPDF2` / PyMuPDF | BSD / BSD / AGPL-3.0 | `source_text.py` fallback, when installed |
+
+They are invoked as separate programs or optional imports and are not distributed with this repository.
+
+## Study material you add
+
+Slides, notes and books you study with belong to their owners. A generated course can contain their text in its fact ledger and cache: keep it private unless you have the right to share it.

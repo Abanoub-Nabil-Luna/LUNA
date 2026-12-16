@@ -953,7 +953,7 @@ class StudySuite:
 
     def error_drills(self) -> list[dict[str, Any]]:
         """تمارين علاجية لأنماط الخطأ المتكرر من بطاقات الأخطاء الفعلية."""
-        from study_assessment_engine import build_error_drills
+        from .study_assessment_engine import build_error_drills
         cards = [c for c in self.list_flashcards() if str(c.get("kind", "")) == "error"]
         return build_error_drills(self.learner_profile()["topics"], cards)
 
@@ -1244,7 +1244,7 @@ class StudySuite:
         الإجابة بلا تلميح في هذه الخطوة تُسجَّل independent، وبعد تلميح hinted،
         وبعد كشف الخطوة revealed — والإتقان من المستقلة فقط.
         """
-        from loky_tutor_engine import normalize_answer_text
+        from .loky_tutor_engine import normalize_answer_text
         rows = self._rows("tutor_sessions")
         session = self._active_tutor_session(session_id, rows)
         if not session:
@@ -1655,7 +1655,7 @@ class StudySuite:
                       if _norm(q["question"]) not in have]
             questions.extend(topped)
         # فحص جودة كل سؤال قبل العرض: الفاسد (خيارات مكررة/إجابة مسربة/ناقصة) يُستبعد بسبب معلن.
-        from study_assessment_engine import filter_valid_questions
+        from .study_assessment_engine import filter_valid_questions
         questions, rejected = filter_valid_questions(questions)
         if not questions:
             raise StudySuiteError("المادة قصيرة أو لا تحتوي على مفاهيم كافية لإنشاء أسئلة منها. أضف نصًا أطول.")
@@ -1935,7 +1935,7 @@ class StudySuite:
         الامتحان تحتفظ بمصدرها ومادتها الأصلية فلا تختلط النتائج بين المواد.
         التوقيت يوثّق بصدق عند التصحيح (في الميعاد/متأخر) — التطبيق المحلي لا
         يستطيع منعك من الاستمرار بعد انتهاء الوقت، فيسجل الالتزام لا ي ادّعيه."""
-        from study_assessment_engine import filter_valid_questions
+        from .study_assessment_engine import filter_valid_questions
         count = max(3, min(int(count), 30))
         minutes = max(1, min(int(minutes), 180))
         subject = str(subject or "").strip()[:100]
@@ -2511,7 +2511,7 @@ class StudySuite:
         JSON يبقى صيغة التخزين الفعلية؛ اللقطة نسخة موحدة قابلة للاستعادة المُتحقَّقة
         (بصمات sha256 لكل ملف) — فحص قابلية SQLite المقيس الذي تشترطه المواصفة.
         """
-        from . import study_data_snapshot
+        from . from . import study_data_snapshot
         target = Path(target).expanduser().resolve() if target else \
             self.root / "backups" / f"unified_{datetime.now().strftime('%Y%m%d_%H%M%S')}.sqlite"
         summary = study_data_snapshot.create_snapshot(self.paths, target)
@@ -2519,16 +2519,16 @@ class StudySuite:
 
     def restore_unified_snapshot(self, snapshot_path: str | Path) -> dict[str, Any]:
         """استعادة كل ملفات الدراسة من لقطة موحدة — كلها أو لا شيء، ببصمات مُتحقَّقة."""
-        import study_data_snapshot
+        from . import study_data_snapshot
         return study_data_snapshot.restore_snapshot(snapshot_path, self.paths)
 
     def verify_unified_snapshot(self, snapshot_path: str | Path) -> dict[str, Any]:
-        import study_data_snapshot
+        from . import study_data_snapshot
         return study_data_snapshot.verify_snapshot(snapshot_path)
 
     # ---------------------------------------------------------------- مختبر البرمجة (قسم 10.4)
     def code_lab(self) -> "CodeLab":
-        from . import study_code_lab
+        from . from . import study_code_lab
         if not hasattr(self, "_code_lab"):
             self._code_lab = study_code_lab.CodeLab(self.root.parent)
         return self._code_lab
@@ -3093,7 +3093,7 @@ class StudySuite:
     # ---------------------------------------------------------------- المنهج (الثانوية العامة)
     def set_curriculum(self, track: str) -> dict[str, Any]:
         """تحديد شعبة الطالب (علمي علوم / علمي رياضة / أدبي) وتخزين منهجها."""
-        from . import loky_curriculum as curriculum
+        from . from . import loky_curriculum as curriculum
         resolved = curriculum.resolve_track(track)
         if not resolved:
             raise StudySuiteError(
@@ -3110,7 +3110,7 @@ class StudySuite:
 
     def curriculum_topics(self, subject: str) -> list[str]:
         """وحدات مادة من منهج شعبة الطالب المحفوظة (فارغة إن لم يُحدد منهج)."""
-        import loky_curriculum as curriculum
+        from . import loky_curriculum as curriculum
         current = self.curriculum()
         if not current:
             return []
@@ -3118,7 +3118,7 @@ class StudySuite:
 
     def curriculum_prompt_line(self) -> str:
         """سطر شعبة الطالب ومواده يُدرج في برومت المعلّم (فارغ بلا منهج محفوظ)."""
-        import loky_curriculum as curriculum
+        from . import loky_curriculum as curriculum
         current = self.curriculum()
         if not current:
             return ""

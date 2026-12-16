@@ -48,7 +48,7 @@ class QuizDialog(QDialog):
                 if qtype == "multi_select":
                     control.setPlaceholderText("حروف الاختيارات مفصولة بفواصل، مثال: أ،ج")
                 elif qtype in {"ordering", "matching"}:
-                    control.setPlaceholderText("أدخل ترتيب/توصيل الأرقام مفصولة بفواصل (ابدأ من صفر)، مثال: 0,2,1")
+                    control.setPlaceholderText("أدخل ترتيب/توصيل الأرقام مفصولة بفواصل (ابدأ من 1)، مثال: 1,3,2")
                 else:
                     control.setPlaceholderText("اكتب إجابتك")
             form.addRow(prompt, control)

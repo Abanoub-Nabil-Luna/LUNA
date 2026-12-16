@@ -2058,6 +2058,8 @@ class LunaWindow(QWidget):
             button.blockSignals(True)
             button.setChecked(button_index == index)
             button.blockSignals(False)
+        if index == 4 and hasattr(self, "study_page"):
+            self.study_page.ensure_loaded()
 
     def eventFilter(self, watched, event):
         if watched is self.header:

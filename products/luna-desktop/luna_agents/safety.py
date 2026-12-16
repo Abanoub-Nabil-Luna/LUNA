@@ -23,8 +23,8 @@ _TOKEN_PATTERNS = (
     re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{20,}"),
 )
-_SCHEME_CREDENTIAL = re.compile(r"(?i)\\b(Bearer|Basic)\\s+[A-Za-z0-9._~+/=-]+")
-_URL_USERINFO = re.compile(r"(?i)\\b(https?://)[^\\s/@:]+:[^\\s/@]+@")
+_SCHEME_CREDENTIAL = re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+")
+_URL_USERINFO = re.compile(r"(?i)\b(https?://)[^\s/@:]+:[^\s/@]+@")
 
 
 def sanitize_log_text(value: object, max_chars: int = 100_000) -> str:

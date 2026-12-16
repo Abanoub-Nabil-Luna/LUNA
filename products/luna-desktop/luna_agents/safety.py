@@ -44,7 +44,7 @@ def parse_json(value: object) -> Any:
     """Parse a JSON object from a model response without evaluating content."""
     text = str(value or "").strip()
     if text.startswith("```"):
-        text = re.sub(r"^\`\`\`(?:json)?\s*|\s*\`\`\`$", "", text, flags=re.I)
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I)
     try:
         parsed = json.loads(text)
         return parsed

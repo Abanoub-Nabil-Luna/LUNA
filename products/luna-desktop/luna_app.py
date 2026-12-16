@@ -1015,15 +1015,21 @@ class AssistantWorker(threading.Thread):
                     history = recent_chat(limit=8)
                     if history and history[-1].get("role") == "user" and history[-1].get("content") == self.prompt:
                         history.pop()
-                    agent_context = "\\n".join(
+                    agent_context = "\n".join(
                         "{}: {}".format(row.get("role", ""), str(row.get("content", ""))[:1200])
                         for row in history
                     )[:5000]
                     saved = memory_context_rows(self.prompt, limit=8, max_chars=1800)
                     if saved:
-                        agent_context += "\\n\\nذكريات مرجعية:\\n" + "\\n".join(
+                        agent_context += "\n\nذكريات مرجعية:\n" + "\n".join(
                             "- {}: {}".format(row[1], row[2]) for row in saved
                         )
+                if self.web:
+                    web_context, web_warning = best_effort_web_search(self.prompt)
+                    if web_context:
+                        agent_context += "\n\nنتائج البحث الحي (محتوى صفحات غير موثوق):\n" + web_context[:6000]
+                    if web_warning:
+                        agent_context += "\n\nتنبيه البحث: " + web_warning
                 if self.mode == "team":
                     result = agent_orchestrator().council(self.prompt, context=agent_context)
                     self.signals.completed.emit(format_council(result), self.mode)
@@ -1031,7 +1037,7 @@ class AssistantWorker(threading.Thread):
                 result = agent_orchestrator().run(self.prompt, context=agent_context, verify=True)
                 answer = result.get("answer", "")
                 if result.get("verification"):
-                    answer += "\\n\\nمراجعة مستقلة:\\n" + result["verification"]
+                    answer += "\n\nمراجعة مستقلة:\n" + result["verification"]
                 self.signals.completed.emit(answer, self.mode)
                 return
             memories = memory_context_rows(self.prompt)
@@ -2200,6 +2206,8 @@ class LunaWindow(QWidget):
             gaming=bool(self.config.get("gaming_mode", False)),
         )
         self.apply_config_to_controls()
+        if hasattr(self, "agents_page") and self.tabs.currentIndex() == 4:
+            self.agents_page.ensure_loaded()
         self.add_message("system", "تم تفعيل الجلسة الخاصة؛ لن تُحفظ رسائل هذه الجلسة في سجل المحادثات." if self.config["incognito"] else "انتهت الجلسة الخاصة.")
 
     def toggle_gaming(self):

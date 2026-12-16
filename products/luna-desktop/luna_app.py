@@ -36,6 +36,7 @@ from luna_integrations.voice_engine import VoiceEngine
 from luna_integrations.resource_manager import ResourceManager
 from luna_integrations.mcp_agent import MCPAgentBridge
 from luna_integrations.skills import SkillRegistry, SkillRegistryError
+from luna_integrations.extensions_dialog import ExtensionsDialog
 from PySide6.QtCore import Qt, QTimer, Signal, QObject, QRect, QEvent, QSize, QPoint
 from PySide6.QtGui import (
     QColor, QGuiApplication, QPixmap, QPainter, QPen, QCursor,
@@ -1228,7 +1229,7 @@ class SettingsDialog(QDialog):
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.setWindowTitle("إعدادات LUNA")
-        self.setMinimumSize(620, 480)
+        self.setMinimumSize(760, 600)
         layout = QVBoxLayout(self)
         tabs = QTabWidget()
 
@@ -1353,6 +1354,9 @@ class SettingsDialog(QDialog):
         self.mcp_test_button = QPushButton("موافقة صريحة ثم اختبار الاتصال وعرض الأدوات")
         self.mcp_test_button.clicked.connect(self.test_mcp_connection)
         integrations_layout.addWidget(self.mcp_test_button)
+        self.extensions_button = QPushButton("فتح مركز الإضافات والتطبيقات")
+        self.extensions_button.clicked.connect(self.open_extensions_center)
+        integrations_layout.addWidget(self.extensions_button)
         integrations_layout.addWidget(QLabel(
             "الأمان: لا يبدأ أي خادم تلقائيًا. اختبار الاتصال يشغّل الأمر المعروض محليًا، "
             "ويتطلب موافقة منفصلة كل مرة. لا تُدخل أسرارًا في الوسائط."
@@ -1393,6 +1397,10 @@ class SettingsDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def open_extensions_center(self):
+        dialog = ExtensionsDialog(self)
+        dialog.exec()
 
     def test_mcp_connection(self):
         if not self.mcp_enabled.isChecked():

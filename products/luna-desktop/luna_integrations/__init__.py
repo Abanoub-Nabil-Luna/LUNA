@@ -11,6 +11,9 @@ from .mcp_agent import MCPAgentBridge
 from .browser_engine import BrowserEngine
 from .voice_engine import VoiceEngine
 from .resource_manager import ResourceManager, ResourceSnapshot
+from .extensions import ExtensionManager, ExtensionError
+from .plugin_runtime import WasmPluginRuntime, PluginRuntimeError, PluginRuntimeUnavailable
+from .plugin_signatures import SigstorePluginVerifier, PluginSignatureError
 
 __all__ = [
     "PermissionManager", "PermissionLevel", "PermissionRequired",
@@ -19,4 +22,6 @@ __all__ = [
     "OCRReader", "OCRUnavailable", "LocalWhisperSTT", "VoskSTT", "WakeWordDetector", "SpeechUnavailable",
     "SeleniumBrowser", "MCPConnector", "MCPServerConfig", "MCPServerRegistry", "MCPAgentBridge",
     "BrowserEngine", "VoiceEngine", "ResourceManager", "ResourceSnapshot",
+    "ExtensionManager", "ExtensionError", "WasmPluginRuntime", "PluginRuntimeError",
+    "PluginRuntimeUnavailable", "SigstorePluginVerifier", "PluginSignatureError",
 ]

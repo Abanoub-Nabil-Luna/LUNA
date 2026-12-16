@@ -264,17 +264,59 @@ class MemoryService:
         return self.data_control.execute_deletion(plan_id, confirmation)
 
     def _export_categories(self, categories: list[str]) -> str:
-        return "التصدير التفصيلي متاح عبر export_to(path)؛ الفئات: " + ", ".join(categories)
+        payload: dict[str, Any] = {"schema_version": 1, "categories": {}}
+        selected = set(categories)
+        if "semantic" in selected:
+            payload["categories"]["semantic"] = getattr(
+                self.backend, "export_items", lambda **_: []
+            )(limit=1000)
+        if "daily" in selected:
+            payload["categories"]["daily"] = {
+                "report": self.daily.report(30),
+                "preferences": self.daily.preferences_text(),
+            }
+        if "corrections" in selected:
+            payload["categories"]["corrections"] = self.corrections.to_memory_records(limit=200)
+        if "knowledge_base" in selected and self._knowledge_base_provider is not None:
+            kb = self._knowledge_base_provider()
+            store = getattr(kb, "_store", None)
+            if store is not None and callable(getattr(store, "export_json", None)):
+                fd, temporary = tempfile.mkstemp(
+                    prefix=".luna-kb-export-", suffix=".json", dir=str(self.root)
+                )
+                os.close(fd)
+                try:
+                    store.export_json(temporary)
+                    payload["categories"]["knowledge_base"] = json.loads(
+                        Path(temporary).read_text(encoding="utf-8")
+                    )
+                finally:
+                    Path(temporary).unlink(missing_ok=True)
+        export_dir = self.root / "exports"
+        export_dir.mkdir(parents=True, exist_ok=True)
+        target = export_dir / ("memory-export-" + str(os.getpid()) + ".json")
+        encoded = json.dumps(payload, ensure_ascii=False, indent=2, default=str).encode("utf-8")
+        fd, temporary = tempfile.mkstemp(prefix=".luna-export-", suffix=".tmp", dir=str(export_dir))
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(encoded)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+        return "تم تصدير الفئات المحددة إلى: " + str(target)
 
     def _delete_categories(self, categories: list[str]) -> str:
         removed = []
         if "semantic" in categories:
             method = getattr(self.backend, "delete_item", None)
-            if callable(method):
-                for item in self.list_items(limit=1000):
-                    item_id = str(item.get("id", ""))
-                    if item_id and method(item_id):
-                        removed.append("semantic:" + item_id)
+            if not callable(method):
+                raise RuntimeError("محرك الذاكرة الحالي لا يوفّر حذفًا فرديًا؛ لم يتم حذف أي شيء.")
+            for item in self.list_items(limit=1000):
+                item_id = str(item.get("id", ""))
+                if item_id and method(item_id):
+                    removed.append("semantic:" + item_id)
         if "daily" in categories:
             path = self.daily.path
             if path.is_symlink():

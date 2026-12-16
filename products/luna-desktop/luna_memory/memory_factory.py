@@ -3,6 +3,7 @@
 
 الاختيار صريح بالكامل عبر LOKY_MEMORY_BACKEND:
 - (فارغ/غير مضبوط) أو default أو local → SemanticMemory المحلية (سلوك التطبيق الحالي، صفر كسر).
+- vector → فهرس متجهي محلي صريح (FastEmbed + sqlite-vec + نموذج ONNX محلي).
 - mem0 → محرك mem0 المحلي الصارم (mem0ai — Apache-2.0) مغلفًا بالعقد الكامل.
 - graphiti → محرك Graphiti (graphiti-core — Apache-2.0) مغلفًا بالعقد الكامل.
 - قيمة غير معروفة → ValueError فورًا (fail-closed).
@@ -147,6 +148,20 @@ def build_memory_backend(root, *, _mem0_ctor=None, _graphiti_ctor=None):
     if choice in ('', 'default', 'local'):
         from .semantic_memory import SemanticMemory
         return SemanticMemory(root)
+    if choice == 'vector':
+        from .vector_memory import VectorMemoryIndex, is_available as vector_available
+        ok, reason = vector_available()
+        if not ok:
+            raise MemoryBackendError(f'LOKY_MEMORY_BACKEND=vector: {reason}')
+        model_path = str(os.environ.get('LOKY_VECTOR_EMBED_MODEL_PATH', '')).strip()
+        if not model_path:
+            raise MemoryBackendError(
+                'LOKY_MEMORY_BACKEND=vector يتطلب LOKY_VECTOR_EMBED_MODEL_PATH إلى مجلد ONNX محلي.'
+            )
+        db_path = os.path.join(str(root), 'lok_data', 'vector_memory.sqlite')
+        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        engine = VectorMemoryIndex(db_path)
+        return _ensure_contract(engine, label='vector')
     if choice == 'mem0':
         from .memory_mem0 import Mem0Memory, is_available as mem0_available
         ok, reason = mem0_available()
@@ -162,7 +177,7 @@ def build_memory_backend(root, *, _mem0_ctor=None, _graphiti_ctor=None):
         engine = (_graphiti_ctor or GraphitiMemory)()
         return _ensure_contract(engine, label='graphiti')
     raise ValueError(
-        f"LOKY_MEMORY_BACKEND غير معروف: '{choice}' (المتاح: default، mem0، graphiti)"
+        f"LOKY_MEMORY_BACKEND غير معروف: '{choice}' (المتاح: default، vector، mem0، graphiti)"
     )
 
 
@@ -177,6 +192,13 @@ def memory_backend_status() -> dict:
     }
     if choice in ('', 'default', 'local'):
         status['backend'] = 'SemanticMemory'
+        return status
+    if choice == 'vector':
+        from .vector_memory import is_available as vector_available
+        ok, reason = vector_available()
+        if not os.environ.get('LOKY_VECTOR_EMBED_MODEL_PATH', '').strip():
+            ok, reason = False, 'LOKY_VECTOR_EMBED_MODEL_PATH غير مضبوط إلى نموذج ONNX محلي.'
+        status.update(backend='SemanticAdapter(vector)', available=ok, reason=reason)
         return status
     if choice == 'mem0':
         from .memory_mem0 import is_available as mem0_available

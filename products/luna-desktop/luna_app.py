@@ -2454,7 +2454,7 @@ class LunaWindow(QWidget):
         except Exception as exc:
             QMessageBox.warning(
                 self, "تعذر تحميل الشخصية",
-                str(exc) + "\\n\\nيحتاج عرض GLB إلى بناء مشغل LUNA المحلي وتثبيت QtWebEngine الاختياري."
+                str(exc) + "\n\nيحتاج عرض GLB إلى بناء مشغل LUNA المحلي وتثبيت QtWebEngine الاختياري."
             )
 
     def open_settings(self):

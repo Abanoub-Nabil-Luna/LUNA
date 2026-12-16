@@ -1,0 +1,94 @@
+{
+  "expressions": {
+    "smirk_left": {
+      "kind": "mood",
+      "description": "An asymmetric, knowing half-smile on the left side of the mouth; use for playful confidence or a subtle private joke, not ordinary happiness.",
+      "aus": {
+        "AU12_L": 0.52,
+        "AU14_L": 0.24,
+        "AU7_L": 0.12
+      }
+    },
+    "smirk_right": {
+      "kind": "mood",
+      "description": "An asymmetric, knowing half-smile on the right side of the mouth; use for playful confidence or a subtle private joke, not ordinary happiness.",
+      "aus": {
+        "AU12_R": 0.52,
+        "AU14_R": 0.24,
+        "AU7_R": 0.12
+      }
+    },
+    "one_brow_left": {
+      "kind": "beat",
+      "description": "A brief left eyebrow raise: a small 'really?', curious emphasis, or playful disbelief. Do not use for every question.",
+      "envelope": {
+        "in": 160,
+        "hold": 520,
+        "out": 360
+      },
+      "aus": {
+        "AU2_L": 0.78,
+        "AU4_R": 0.08
+      }
+    },
+    "one_brow_right": {
+      "kind": "beat",
+      "description": "A brief right eyebrow raise: a small 'really?', curious emphasis, or playful disbelief. Do not use for every question.",
+      "envelope": {
+        "in": 160,
+        "hold": 520,
+        "out": 360
+      },
+      "aus": {
+        "AU2_R": 0.78,
+        "AU4_L": 0.08
+      }
+    },
+    "embarrassed": {
+      "kind": "mood",
+      "description": "A bashful, slightly embarrassed expression: softened gaze, restrained asymmetric smile and a tiny downward pull. Use for a personal compliment or a small awkward moment, never for distress.",
+      "aus": {
+        "AU1": 0.3,
+        "AU6_L": 0.22,
+        "AU6_R": 0.16,
+        "AU7": 0.22,
+        "AU12_L": 0.24,
+        "AU12_R": 0.13,
+        "AU43": 0.1
+      }
+    },
+    "uncertain": {
+      "kind": "mood",
+      "description": "A restrained uncertain look: one brow subtly raised, brows slightly drawn together and a small lip press. Use when the answer is genuinely uncertain.",
+      "aus": {
+        "AU1": 0.3,
+        "AU2_R": 0.28,
+        "AU4": 0.24,
+        "AU15": 0.12,
+        "AU24": 0.16
+      }
+    },
+    "skeptical_smile": {
+      "kind": "mood",
+      "description": "A skeptical half-smile with one raised brow; use for light disbelief or a doubtful claim, not anger.",
+      "aus": {
+        "AU2_L": 0.48,
+        "AU4_R": 0.28,
+        "AU7": 0.2,
+        "AU12_R": 0.25,
+        "AU14_R": 0.17
+      }
+    },
+    "skeptical_smile_right": {
+      "kind": "mood",
+      "description": "A skeptical half-smile with the right eyebrow raised; use for light disbelief or a doubtful claim, not anger.",
+      "aus": {
+        "AU2_R": 0.48,
+        "AU4_L": 0.28,
+        "AU7": 0.2,
+        "AU12_L": 0.25,
+        "AU14_L": 0.17
+      }
+    }
+  }
+}

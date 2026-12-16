@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "editor": "AvatarEditor",
+  "name": "LUNA",
+  "body": {
+    "gender": 0,
+    "age": 0.46,
+    "muscle": 0.48,
+    "weight": 0.48,
+    "race": {
+      "african": 0.18,
+      "asian": 0.22,
+      "caucasian": 0.6
+    }
+  },
+  "skin": {
+    "tone": 0.28,
+    "color": null
+  },
+  "eyes": "brownlight",
+  "face": {},
+  "hair": {
+    "style": "long01",
+    "color": "#241914"
+  },
+  "eyebrows": "eyebrow001",
+  "eyebrowHeight": 0.82,
+  "moustache": null,
+  "beard": null,
+  "glasses": null,
+  "hat": null,
+  "outfit": "female_elegantsuit01",
+  "top": null,
+  "bottom": null,
+  "shoes": "toigo_ankle_boots_female",
+  "makeup": {
+    "eyeshadow": {
+      "amount": 0.08,
+      "color": "#76627a"
+    },
+    "lips": {
+      "amount": 0.18,
+      "color": "#98525a"
+    },
+    "nails": {
+      "amount": 0,
+      "color": "#b0283a"
+    }
+  }
+}

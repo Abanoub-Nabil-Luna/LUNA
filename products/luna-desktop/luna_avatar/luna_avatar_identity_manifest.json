@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "comment_ar": "هوية LUNA محفوظة بسجل واضح للمصدر والترخيص. النموذج الحالي أساس تقني مؤقت، ولا يُعرض كهوية فنية نهائية.",
+  "slots": {
+    "model": [
+      {
+        "id": "rocketbox-baseline",
+        "label_ar": "LUNA — النموذج التقني الأساسي",
+        "source": "Microsoft Rocketbox Female_Adult_07 via 927tanmay/react-ai-voice-avatar @ fc1398c2f8ba600c3676a5277684ed4f3e2731d7",
+        "license": "MIT (Microsoft Rocketbox); see assets/MICROSOFT_ROCKETBOX_LICENSE.md",
+        "asset_path": "luna_avatar3d/assets/LUNA.glb"
+      }
+    ],
+    "hair": [
+      {
+        "id": "model-integrated",
+        "label_ar": "شعر مدمج في الموديل (جزء ثابت حتى فصل الأصول فعليًا)",
+        "source": "part of the active model mesh; not separable today",
+        "license": "follows the active model's license"
+      }
+    ],
+    "outfit": [
+      {
+        "id": "model-integrated",
+        "label_ar": "زي مدمج في الموديل (جزء ثابت حتى فصل الأصول فعليًا)",
+        "source": "part of the active model mesh; not separable today",
+        "license": "follows the active model's license"
+      }
+    ],
+    "accessory": [
+      {
+        "id": "none",
+        "label_ar": "بدون إكسسوارات",
+        "source": "no accessory asset is shipped",
+        "license": "not applicable"
+      }
+    ]
+  }
+}

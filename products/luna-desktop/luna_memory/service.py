@@ -108,7 +108,12 @@ class MemoryService:
     def add_memory(self, text: str, *, kind: str = "semantic", project: str = "personal") -> dict:
         if not self.allowed():
             return {"action": "rejected", "reason": "الكتابة للذاكرة متوقفة حسب وضع الخصوصية."}
-        return self.backend.add(text, kind=kind, project=project, source="user")
+        try:
+            return self.backend.add(text, kind=kind, project=project, source="user")
+        except TypeError:
+            return self.backend.add(
+                [text], [{"kind": kind, "project": project, "source": "user"}]
+            )
 
     def add_preference(self, text: str) -> dict:
         if not self.allowed():

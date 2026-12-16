@@ -390,7 +390,7 @@ class StudyCenterWidget(QWidget):
             return
         try:
             result = self.suite.start_tutor_session(question, source_id=self._selected_source_id())
-            self._active_tutor_session = result.get("session_id")
+            self._active_tutor_session = result.get("id") or result.get("session_id")
             self.tutor_output.setPlainText(self._pretty(result))
         except Exception as exc:
             QMessageBox.warning(self, "المعلّم", str(exc))

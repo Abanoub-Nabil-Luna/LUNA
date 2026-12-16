@@ -24,11 +24,6 @@ def test_master_openai_compatible_providers_are_available_with_their_endpoints()
 
 
 def test_new_provider_uses_shared_openai_compatible_chat_adapter():
-    client = object.__new__(luna_app.AIClient)
-    client.provider = "DeepSeek"
-    client.model = "deepseek-flash"
-    client.api_key = "secret-test-key"
-
     class Response:
         ok = True
         status_code = 200
@@ -39,11 +34,18 @@ def test_new_provider_uses_shared_openai_compatible_chat_adapter():
             return {"choices": [{"message": {"content": "ok"}}]}
 
     messages = [{"role": "system", "content": "system"}, {"role": "user", "content": "hello"}]
-    with patch.object(luna_app, "post_json_with_retry", return_value=Response()) as request:
-        answer, calls = client._openai(messages, None, False)
-
-    assert answer == "ok"
-    assert calls == []
-    assert request.call_args.args[0] == luna_app.OPENAI_ENDPOINTS["deepseek"]
-    assert request.call_args.kwargs["headers"]["Authorization"] == "Bearer secret-test-key"
-    assert request.call_args.kwargs["json"]["model"] == "deepseek-flash"
+    for label, (provider_id, model, endpoint) in {
+        "DeepSeek": ("deepseek", "deepseek-flash", "https://api.deepseek.com/chat/completions"),
+        "Mistral": ("mistral", "mistral-small-latest", "https://api.mistral.ai/openai/v1/chat/completions"),
+        "Qwen": ("qwen", "qwen4-max", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"),
+        "NVIDIA NIM": ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b", "https://integrate.api.nvidia.com/v1/chat/completions"),
+    }.items():
+        client = object.__new__(luna_app.AIClient)
+        client.provider, client.model, client.api_key = label, model, "secret-test-key"
+        with patch.object(luna_app, "post_json_with_retry", return_value=Response()) as request:
+            answer, calls = client._openai(messages, None, False)
+        assert answer == "ok"
+        assert calls == []
+        assert request.call_args.args[0] == endpoint
+        assert request.call_args.kwargs["headers"]["Authorization"] == "Bearer secret-test-key"
+        assert request.call_args.kwargs["json"]["model"] == model

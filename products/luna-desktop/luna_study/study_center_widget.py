@@ -91,12 +91,14 @@ class QuizDialog(QDialog):
 class StudyCenterWidget(QWidget):
     def __init__(self, project_dir: str | Path, llm=None, parent=None):
         super().__init__(parent)
-        self.suite = StudySuite(project_dir, llm=llm)
-        self.center = StudyCenter(self.suite)
+        self.project_dir = project_dir
+        self.llm = llm
+        self.suite = None
+        self.center = None
+        self._loaded = False
         self._active_tutor_session = None
         self._active_quiz = None
         self._build_ui()
-        self.refresh_all()
 
     def _build_ui(self):
         root = QVBoxLayout(self)
@@ -121,6 +123,14 @@ class StudyCenterWidget(QWidget):
         self._build_tutor()
         self._build_cards_exams()
         self._build_progress()
+
+    def ensure_loaded(self):
+        if self._loaded:
+            return
+        self.suite = StudySuite(self.project_dir, llm=self.llm)
+        self.center = StudyCenter(self.suite)
+        self._loaded = True
+        self.refresh_all()
 
     def _build_overview(self):
         page = QWidget()

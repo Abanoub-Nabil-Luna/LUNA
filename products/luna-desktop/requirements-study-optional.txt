@@ -1,0 +1,6 @@
+# Optional study capabilities. Core StudySuite remains local-first without these packages.
+fsrs>=6.3.4,<7
+sympy>=1.12,<2
+reportlab>=4,<5
+arabic-reshaper>=3,<4
+python-bidi>=0.4,<1

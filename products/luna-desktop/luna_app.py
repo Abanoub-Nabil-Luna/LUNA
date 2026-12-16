@@ -554,7 +554,7 @@ class AIClient:
         return self._openai(messages, image, use_tools, tools=tools)
 
     def _openai(self, messages, image, use_tools, tools=None):
-        endpoint = OPENAI_ENDPOINTS[self.provider.lower()]
+        endpoint = OPENAI_ENDPOINTS[PROVIDERS[self.provider][0]]
         payload_messages = [dict(message) for message in messages]
         if image:
             # Tool results and assistant messages may follow the user's prompt

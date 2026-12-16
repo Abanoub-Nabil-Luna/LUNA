@@ -160,11 +160,19 @@ PROVIDERS = {
     "OpenAI": ("openai", "gpt-4o-mini"),
     "Groq": ("groq", "llama-3.3-70b-versatile"),
     "OpenRouter": ("openrouter", "openai/gpt-4o-mini"),
+    "DeepSeek": ("deepseek", "deepseek-flash"),
+    "Mistral": ("mistral", "mistral-small-latest"),
+    "Qwen": ("qwen", "qwen4-max"),
+    "NVIDIA NIM": ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
 }
 OPENAI_ENDPOINTS = {
     "openai": "https://api.openai.com/v1/chat/completions",
     "groq": "https://api.groq.com/openai/v1/chat/completions",
     "openrouter": "https://openrouter.ai/api/v1/chat/completions",
+    "deepseek": "https://api.deepseek.com/chat/completions",
+    "mistral": "https://api.mistral.ai/openai/v1/chat/completions",
+    "qwen": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "nvidia": "https://integrate.api.nvidia.com/v1/chat/completions",
 }
 
 
@@ -584,7 +592,7 @@ class AIClient:
             timeout=90,
         )
         if not response.ok:
-            raise RuntimeError("خطأ API {}: {}".format(response.status_code, response.text[:800]))
+            raise RuntimeError("خطأ API {}: {}".format(response.status_code, response.text[:800].replace(self.api_key, "[REDACTED]")))
         data = response.json()
         message = data["choices"][0]["message"]
         calls = []
@@ -1210,6 +1218,7 @@ class SettingsDialog(QDialog):
         self.provider.addItems(PROVIDERS.keys())
         self.provider.setCurrentText(config["provider"])
         self.model = QLineEdit(config["model"])
+        self.provider.currentTextChanged.connect(lambda name: self.model.setText(PROVIDERS[name][1]) if name in PROVIDERS else None)
         self.api_key = QLineEdit()
         self.api_key.setEchoMode(QLineEdit.EchoMode.Password)
         self.api_key.setPlaceholderText("اتركه فارغًا للاحتفاظ بالمفتاح المحفوظ")
@@ -1221,7 +1230,7 @@ class SettingsDialog(QDialog):
         ai_form.addRow("مفتاح API", self.api_key)
         ai_form.addRow("الشخصية", self.persona)
         ai_layout.addLayout(ai_form)
-        note = QLabel("يدعم Gemini وOpenAI وGroq وOpenRouter. يلزم مفتاح صالح واتصال إنترنت.")
+        note = QLabel("يدعم Gemini وOpenAI وGroq وOpenRouter وDeepSeek وMistral وQwen وNVIDIA NIM. يلزم مفتاح صالح واتصال إنترنت.")
         note.setWordWrap(True)
         ai_layout.addWidget(note)
         ai_layout.addStretch(1)

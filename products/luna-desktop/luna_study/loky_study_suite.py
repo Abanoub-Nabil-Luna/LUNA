@@ -2511,7 +2511,7 @@ class StudySuite:
         JSON يبقى صيغة التخزين الفعلية؛ اللقطة نسخة موحدة قابلة للاستعادة المُتحقَّقة
         (بصمات sha256 لكل ملف) — فحص قابلية SQLite المقيس الذي تشترطه المواصفة.
         """
-        from . from . import study_data_snapshot
+        from . import study_data_snapshot
         target = Path(target).expanduser().resolve() if target else \
             self.root / "backups" / f"unified_{datetime.now().strftime('%Y%m%d_%H%M%S')}.sqlite"
         summary = study_data_snapshot.create_snapshot(self.paths, target)
@@ -2528,7 +2528,7 @@ class StudySuite:
 
     # ---------------------------------------------------------------- مختبر البرمجة (قسم 10.4)
     def code_lab(self) -> "CodeLab":
-        from . from . import study_code_lab
+        from . import study_code_lab
         if not hasattr(self, "_code_lab"):
             self._code_lab = study_code_lab.CodeLab(self.root.parent)
         return self._code_lab
@@ -3093,7 +3093,7 @@ class StudySuite:
     # ---------------------------------------------------------------- المنهج (الثانوية العامة)
     def set_curriculum(self, track: str) -> dict[str, Any]:
         """تحديد شعبة الطالب (علمي علوم / علمي رياضة / أدبي) وتخزين منهجها."""
-        from . from . import loky_curriculum as curriculum
+        from . import loky_curriculum as curriculum
         resolved = curriculum.resolve_track(track)
         if not resolved:
             raise StudySuiteError(

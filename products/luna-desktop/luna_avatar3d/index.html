@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' blob: data:; script-src 'self' blob: data:; worker-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#07111e" />
+    <title>LUNA — LUNA Digital Human</title>
+  </head>
+  <body>
+    <main id="avatar-shell" data-stage="frost" aria-label="LUNA 3D avatar">
+      <div id="avatar-canvas" aria-label="LUNA full-body 3D avatar"></div>
+      <div class="scanlines" aria-hidden="true"></div>
+      <header class="hud">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <span>
+            <strong>LUNA</strong>
+            <small>DIGITAL HUMAN</small>
+          </span>
+        </div>
+        <div class="hud-status">
+          <span id="state-indicator" class="state-indicator">ONLINE</span>
+          <span id="task-state-indicator" class="task-state-indicator" data-state="idle" hidden></span>
+          <div id="perf-stats" class="perf-stats" hidden></div>
+        </div>
+      </header>
+
+      <div class="side-readout left-readout" aria-hidden="true">
+        <span>LUNA / AVATAR 01</span>
+        <i></i>
+        <span id="mood-readout">NEUTRAL</span>
+      </div>
+
+      <div class="bottom-hud">
+        <label class="stage-control" for="stage-preset">
+          <span>المشهد</span>
+          <select id="stage-preset" aria-label="اختيار مشهد الأفاتار">
+            <option value="frost">Frost</option>
+            <option value="studio">استوديو</option>
+            <option value="warm">دافئ</option>
+            <option value="transparent">شفاف</option>
+          </select>
+        </label>
+        <div class="model-status">
+          <span class="status-dot"></span>
+          <span id="model-status">PREPARING LUNA MODEL · 52 ARKIT / 15 VISEMES</span>
+        </div>
+        <div class="view-controls" role="group" aria-label="زاوية عرض الشخصية">
+          <button type="button" data-avatar-view="head" aria-pressed="false">وجه</button>
+          <button type="button" data-avatar-view="upper" class="selected" aria-pressed="true">نصفي</button>
+          <button type="button" data-avatar-view="full" aria-pressed="false">كامل</button>
+        </div>
+        <div class="controls">
+          <button id="load-model" type="button" title="تحميل شخصية GLB متوافقة من جهازك">تحميل شخصية</button>
+          <button id="reset-view" type="button" title="إعادة ضبط زاوية الكاميرا">إعادة ضبط</button>
+          <button id="calibrate-props" type="button" title="ضبط موضع الهاتف أو الكوب أو القلم في يد LUNA">ضبط القبضة</button>
+          <button id="preview-motion" type="button" title="تجربة تعبيرات الوجه وحركات الرأس واليدين">تجربة الحركة</button>
+        </div>
+      </div>
+      <input id="model-file" type="file" accept=".glb,model/gltf-binary" hidden />
+      <section id="prop-calibration" class="calibration-panel" aria-label="معايرة إمساك الأشياء" hidden>
+        <header class="calibration-header">
+          <div>
+            <strong>معايرة إمساك LUNA</strong>
+            <small>تعديل موضع الغرض واتجاه اليد قبل اعتماد الشخصية النهائية</small>
+          </div>
+          <button id="close-prop-calibration" class="calibration-close" type="button" aria-label="إغلاق المعايرة">×</button>
+        </header>
+        <div class="calibration-selectors">
+          <label>الغرض
+            <select id="calibration-prop">
+              <option value="phone">هاتف</option>
+              <option value="tablet">تابلت</option>
+              <option value="cup">كوب</option>
+              <option value="stylus">قلم</option>
+              <option value="laser">مؤشر ليزر</option>
+              <option value="card">كارت عرض</option>
+            </select>
+          </label>
+          <div class="calibration-hands" role="group" aria-label="اختيار اليد">
+            <button id="calibration-left" type="button" aria-pressed="false">اليسرى</button>
+            <button id="calibration-right" type="button" class="selected" aria-pressed="true">اليمنى</button>
+          </div>
+        </div>
+        <div id="calibration-fields" class="calibration-fields"></div>
+        <div class="calibration-actions">
+          <button id="preview-prop" type="button">تجربة الإمساك</button>
+          <button id="reset-prop-calibration" type="button">إعادة ضبط هذا الغرض</button>
+          <button id="reset-all-prop-calibration" type="button">إعادة ضبط الكل</button>
+        </div>
+        <p id="calibration-status" class="calibration-status" aria-live="polite">التغييرات تُحفظ محليًا على هذا الجهاز عند توفر تخزين WebEngine.</p>
+      </section>
+      <section id="motion-preview" class="motion-preview-panel" aria-label="معمل تعبيرات وحركات LUNA" hidden>
+        <header class="calibration-header">
+          <div>
+            <strong>معمل تعبيرات وحركات LUNA</strong>
+            <small>اختبر كتالوج MotionEngine الموجود على الشخصية الحالية</small>
+          </div>
+          <button id="close-motion-preview" class="calibration-close" type="button" aria-label="إغلاق معمل الحركة">×</button>
+        </header>
+        <div class="motion-preview-fields">
+          <label>تعبير الوجه
+            <select id="preview-expression"></select>
+          </label>
+          <label>حركة الرأس
+            <select id="preview-head-gesture"></select>
+          </label>
+          <label>إيماءة اليد
+            <select id="preview-hand-gesture"></select>
+          </label>
+          <label class="motion-preview-check">
+            <input id="preview-mirror-hand" type="checkbox" />
+            <span>استخدم اليد اليسرى بدل اليمنى</span>
+          </label>
+        </div>
+        <div class="motion-preview-actions">
+          <button id="play-preview-expression" type="button">تجربة التعبير</button>
+          <button id="play-preview-head" type="button">تجربة الرأس</button>
+          <button id="play-preview-hands" type="button">تجربة اليد</button>
+          <button id="play-preview-combo" type="button">تجربة متكاملة</button>
+          <button id="reset-preview-motion" type="button">العودة للوضع الطبيعي</button>
+        </div>
+        <section class="face-calibration-panel" aria-label="معايرة الوجه">
+          <header class="face-calibration-heading">
+            <strong>المعايرة التفصيلية للوجه</strong>
+            <small>اختبار مؤقت لكل قناة من قنوات الوجه الـ52 على الموديل الحالي</small>
+          </header>
+          <label class="face-calibration-select">مجموعة الوجه
+            <select id="face-calibration-group"></select>
+          </label>
+          <div id="face-calibration-fields" class="face-calibration-fields"></div>
+          <div class="face-calibration-actions">
+            <button id="reset-face-calibration" type="button">إزالة المعايرة المؤقتة</button>
+          </div>
+          <p id="face-calibration-rig-status" class="calibration-status" aria-live="polite">حمّل موديلًا ثلاثي الأبعاد لفحص قنوات الوجه.</p>
+          <div class="face-expression-calibration">
+            <strong>ضبط شدة تعبير كامل</strong>
+            <label class="face-calibration-select">التعبير
+              <select id="face-calibration-expression"></select>
+            </label>
+            <div class="face-expression-scale-row">
+              <input id="face-calibration-expression-scale" type="range" min="0" max="1" step="0.05" value="1" />
+              <output id="face-calibration-expression-value">100%</output>
+            </div>
+            <button id="save-face-expression-calibration" type="button">تطبيق وحفظ شدة التعبير لهذا الموديل</button>
+            <small>القيمة لا تتجاوز وصفة FACS الأصلية؛ الحفظ محلي على الجهاز.</small>
+          </div>
+        </section>
+        <p id="motion-preview-status" class="calibration-status" aria-live="polite">حمّل الشخصية ثلاثية الأبعاد لتجربة التعبيرات والحركات عليها.</p>
+      </section>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

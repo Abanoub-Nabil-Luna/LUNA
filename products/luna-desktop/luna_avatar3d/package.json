@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/prepare-luna-model.mjs && vite build && node scripts/inline-assets.mjs",
     "dev": "node scripts/prepare-luna-model.mjs && vite --host 127.0.0.1",
-    "prepare:model": "node scripts/prepare-luna-model.mjs"
+    "prepare:model": "node scripts/prepare-luna-model.mjs",
+    "test": "vitest run src/behavior-bridge.test.js src/human-motion-bridge.test.js src/natural-motion-ownership.test.js src/frame-budget.test.js src/luna-glb-contract.test.js"
   },
   "dependencies": {
     "three": "0.180.0"

@@ -2390,7 +2390,8 @@ class LunaWindow(QWidget):
         if not prompt:
             QMessageBox.information(self, "إعادة المحاولة", "لا توجد رسالة سابقة لإعادة إرسالها.")
             return
-        self.ask(prompt, mode="agent" if self.mode_box.currentIndex() == 1 else "chat", web=self.web_checkbox.isChecked())
+        selected_mode = {0: "chat", 1: "agent", 2: "team", 3: "specialist"}.get(self.mode_box.currentIndex(), "chat")
+        self.ask(prompt, mode=selected_mode, web=self.web_checkbox.isChecked())
 
     def ask(self, prompt, mode="chat", image=None, web=False):
         if not prompt.strip():

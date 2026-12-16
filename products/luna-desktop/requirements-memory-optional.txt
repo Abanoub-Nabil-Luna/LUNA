@@ -1,0 +1,14 @@
+# Optional memory engines. None are required for normal LUNA startup.
+# Install only when the matching backend is explicitly configured.
+
+# Optional local vector retrieval. Supply an ONNX model directory manually;
+# LUNA never downloads model weights automatically.
+fastembed>=0.4
+sqlite-vec>=0.1
+
+# Optional local layered memory backend (configure a local LLM/embedder).
+mem0ai>=0.1
+
+# Optional temporal knowledge graph. Requires an explicitly configured
+# Neo4j endpoint; do not enable against an untrusted remote server.
+graphiti-core>=0.1

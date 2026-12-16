@@ -2363,6 +2363,7 @@ class ExtensionManager:
         license_name: str = "",
         compatibility: str = "",
         evals: Any = None,
+        confirmed: bool = False,
     ) -> dict[str, Any]:
         """Create an inert local draft; it is not visible as an installed skill."""
         try:
@@ -2374,6 +2375,7 @@ class ExtensionManager:
                 license_name=license_name,
                 compatibility=compatibility,
                 evals=evals,
+                approved=bool(confirmed),
             )
         except SkillAuthoringError as exc:
             raise ExtensionError(str(exc)) from None
@@ -2406,6 +2408,7 @@ class ExtensionManager:
                 confirm=bool(confirmed),
                 confirm_high_risk=bool(confirmed_high_risk),
                 skill_registry=self.skill_registry,
+                approved=bool(confirmed),
             )
             return result
         except SkillAuthoringError as exc:

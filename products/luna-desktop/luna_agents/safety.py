@@ -29,6 +29,7 @@ _URL_USERINFO = re.compile(r"(?i)\b(https?://)[^\s/@:]+:[^\s/@]+@")
 def sanitize_log_text(value: object, max_chars: int = 100_000) -> str:
     text = str(value or "")
     text = _PRIVATE_KEY.sub("[redacted private key]", text)
+    text = _SCHEME_CREDENTIAL.sub(lambda match: match.group(1) + " [redacted]", text)
     text = _SECRET_ASSIGNMENT.sub(
         lambda match: match.group(1) + match.group(2) + "[redacted]", text
     )

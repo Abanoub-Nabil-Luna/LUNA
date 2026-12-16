@@ -33,7 +33,19 @@ class QuizDialog(QDialog):
         form = QFormLayout(body)
         for number, question in enumerate(quiz.get("questions", []), 1):
             qtype = question.get("type", "short_answer")
-            prompt = QLabel(f"{number}. {question.get('question', '')}")
+            prompt_text = f"{number}. {question.get('question', '')}"
+            if qtype == "multi_select":
+                prompt_text += "\\nالاختيارات: " + " | ".join(
+                    str(x) for x in question.get("options", [])
+                ) + "\\nاكتب حروف الاختيارات الصحيحة."
+            elif qtype == "ordering":
+                prompt_text += "\\nالعناصر: " + " | ".join(
+                    str(x) for x in question.get("display_order", question.get("items", []))
+                )
+            elif qtype == "matching":
+                prompt_text += "\\nالعناصر: " + " | ".join(str(x) for x in question.get("lefts", []))
+                prompt_text += "\\nالمقابلات: " + " | ".join(str(x) for x in question.get("rights", []))
+            prompt = QLabel(prompt_text)
             prompt.setWordWrap(True)
             if qtype == "mcq":
                 control = QComboBox()

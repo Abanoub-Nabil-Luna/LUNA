@@ -175,7 +175,7 @@ class Orchestrator:
 
     def council(self, task: str, context: str = '', roles: list[str] | None = None) -> dict:
         """Run specialist agents concurrently with bounded workers and isolated failures."""
-        requested = roles if roles is not None else route(task, 3)
+        requested = roles if roles is not None else route(task, 2)
         selected: list[str] = []
         for role in requested:
             if role in AGENTS and role != 'verifier' and role not in selected:

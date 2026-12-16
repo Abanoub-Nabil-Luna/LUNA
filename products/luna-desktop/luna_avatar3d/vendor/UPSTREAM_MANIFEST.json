@@ -1,0 +1,562 @@
+{
+  "schema_version": 1,
+  "generated_from_branch": "fix/luna-avatar-github-review",
+  "talkinghead": {
+    "repository": "https://github.com/met4citizen/TalkingHead",
+    "tag": "v1.7.0",
+    "commit": "67a210b91486a42e58d38fd5682fbfc6754f67bd",
+    "license": "MIT",
+    "files": [
+      {
+        "source_path": "LICENSE",
+        "local_path": "modules/avatar3d/vendor/talkinghead/LICENSE",
+        "upstream_blob_sha": "183221df3d801fc7f1a4d03682a186ccfdbceab3",
+        "local_blob_sha": "183221df3d801fc7f1a4d03682a186ccfdbceab3",
+        "status": "identical"
+      },
+      {
+        "source_path": "README.md",
+        "local_path": "modules/avatar3d/vendor/talkinghead/README.md",
+        "upstream_blob_sha": "9b76b609e6524897afc2e5959c33d312aa5fff52",
+        "local_blob_sha": "9b76b609e6524897afc2e5959c33d312aa5fff52",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/build-extras-from-arkit.py",
+        "local_path": "modules/avatar3d/tools/blender/build-extras-from-arkit.py",
+        "upstream_blob_sha": "8a81907f89ba62990b23f5e06108e11d9bc16dce",
+        "local_blob_sha": "8a81907f89ba62990b23f5e06108e11d9bc16dce",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/build-visemes-from-arkit.py",
+        "local_path": "modules/avatar3d/tools/blender/build-visemes-from-arkit.py",
+        "upstream_blob_sha": "5bcc404ffe13746a594727f54f992756a3ce8ba0",
+        "local_blob_sha": "5bcc404ffe13746a594727f54f992756a3ce8ba0",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/rename-avatarsdk-shapekeys.py",
+        "local_path": "modules/avatar3d/tools/blender/rename-avatarsdk-shapekeys.py",
+        "upstream_blob_sha": "9a8472b400a4936cd224c04fcd6a4bdca64b7487",
+        "local_blob_sha": "9a8472b400a4936cd224c04fcd6a4bdca64b7487",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/rename-cc4-shapekeys.py",
+        "local_path": "modules/avatar3d/tools/blender/rename-cc4-shapekeys.py",
+        "upstream_blob_sha": "d3f546ddc99c9b77893fec1df64bae19893b87f4",
+        "local_blob_sha": "d3f546ddc99c9b77893fec1df64bae19893b87f4",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/rename-mixamo-bones.py",
+        "local_path": "modules/avatar3d/tools/blender/rename-mixamo-bones.py",
+        "upstream_blob_sha": "92bd91df14ef71f103ab1e3a5a6f33fa7de5873c",
+        "local_blob_sha": "92bd91df14ef71f103ab1e3a5a6f33fa7de5873c",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/rename-rocketbox-shapekeys.py",
+        "local_path": "modules/avatar3d/tools/blender/rename-rocketbox-shapekeys.py",
+        "upstream_blob_sha": "d4618fc41650fd092ada2bbf78868f0042f55814",
+        "local_blob_sha": "d4618fc41650fd092ada2bbf78868f0042f55814",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/rename-tomcat-shapekeys.py",
+        "local_path": "modules/avatar3d/tools/blender/rename-tomcat-shapekeys.py",
+        "upstream_blob_sha": "23d4f9d1785c8e7e073a15e158c2bd73011be6b2",
+        "local_blob_sha": "23d4f9d1785c8e7e073a15e158c2bd73011be6b2",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/dynamicbones.mjs",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/dynamicbones.mjs",
+        "upstream_blob_sha": "bc1867f12c2447d4c37965b38db71ca6f3809ef4",
+        "local_blob_sha": "bc1867f12c2447d4c37965b38db71ca6f3809ef4",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/lipsync-de.mjs",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/lipsync-de.mjs",
+        "upstream_blob_sha": "7677a8d2bab84b06271f6a517b10303f205553e2",
+        "local_blob_sha": "7677a8d2bab84b06271f6a517b10303f205553e2",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/lipsync-en.mjs",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/lipsync-en.mjs",
+        "upstream_blob_sha": "6921b12a883e52fe2956a6c81b05ed3896996ed5",
+        "local_blob_sha": "6921b12a883e52fe2956a6c81b05ed3896996ed5",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/lipsync-fi.mjs",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/lipsync-fi.mjs",
+        "upstream_blob_sha": "2488c3e29ccb591074c8d744e267b7cd9d2a9c84",
+        "local_blob_sha": "2488c3e29ccb591074c8d744e267b7cd9d2a9c84",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/lipsync-fr.mjs",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/lipsync-fr.mjs",
+        "upstream_blob_sha": "29a821befe799e2bce6beacaf5e2dfd442e7dc02",
+        "local_blob_sha": "29a821befe799e2bce6beacaf5e2dfd442e7dc02",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/lipsync-lt.mjs",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/lipsync-lt.mjs",
+        "upstream_blob_sha": "904aa029f08e016a54630c20326d396b9aecc434",
+        "local_blob_sha": "904aa029f08e016a54630c20326d396b9aecc434",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/playback-worklet.js",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/playback-worklet.js",
+        "upstream_blob_sha": "20091c3f490062bb951dd9d100b075a6448ed7f2",
+        "local_blob_sha": "20091c3f490062bb951dd9d100b075a6448ed7f2",
+        "status": "identical"
+      },
+      {
+        "source_path": "modules/talkinghead.mjs",
+        "local_path": "modules/avatar3d/vendor/talkinghead/modules/talkinghead.mjs",
+        "upstream_blob_sha": "441ddff6b01d05093a244441f77c60ffead695e8",
+        "local_blob_sha": "441ddff6b01d05093a244441f77c60ffead695e8",
+        "status": "identical"
+      },
+      {
+        "source_path": "package.json",
+        "local_path": "modules/avatar3d/vendor/talkinghead/package.json",
+        "upstream_blob_sha": "3fbc0ebb2f93ae3dbcabc732628c1b19b4dd0ce9",
+        "local_blob_sha": "c5393ff6b4adb28cc428564f6b361c23899d5cad",
+        "status": "adapted"
+      }
+    ],
+    "notes": [
+      "Original runtime modules, README, and license copied byte-for-byte.",
+      "Seven Blender model-preparation scripts copied byte-for-byte to modules/avatar3d/tools/blender.",
+      "package.json adapted so npm resolves the local vendored package and pinned Three.js 0.180.0."
+    ]
+  },
+  "motion_engine": {
+    "repository": "https://github.com/lhupyn/motion-engine",
+    "tag": "v2.3.2",
+    "commit": "f5071a8a36b2656787a4b1e2534ec764198828f7",
+    "license": "MIT",
+    "files": [
+      {
+        "source_path": ".gitignore",
+        "local_path": "modules/avatar3d/vendor/motion-engine/.gitignore",
+        "upstream_blob_sha": "f682dd3a8f369658b300cf3aab0da96e0cd0ab66",
+        "local_blob_sha": "f682dd3a8f369658b300cf3aab0da96e0cd0ab66",
+        "status": "identical"
+      },
+      {
+        "source_path": ".prettierignore",
+        "local_path": "modules/avatar3d/vendor/motion-engine/.prettierignore",
+        "upstream_blob_sha": "6da0093ec1d1a394d2141db99561fa4c2a78e246",
+        "local_blob_sha": "6da0093ec1d1a394d2141db99561fa4c2a78e246",
+        "status": "identical"
+      },
+      {
+        "source_path": ".prettierrc.json",
+        "local_path": "modules/avatar3d/vendor/motion-engine/.prettierrc.json",
+        "upstream_blob_sha": "dc8c7109f70b49ca6384c5d55b6f4d27fe9959f1",
+        "local_blob_sha": "dc8c7109f70b49ca6384c5d55b6f4d27fe9959f1",
+        "status": "identical"
+      },
+      {
+        "source_path": "LICENSE",
+        "local_path": "modules/avatar3d/vendor/motion-engine/LICENSE",
+        "upstream_blob_sha": "2321281cb709cc4859f8ea21d59ddbfb1cc010f7",
+        "local_blob_sha": "2321281cb709cc4859f8ea21d59ddbfb1cc010f7",
+        "status": "identical"
+      },
+      {
+        "source_path": "README.md",
+        "local_path": "modules/avatar3d/vendor/motion-engine/README.md",
+        "upstream_blob_sha": "b6a18af4e52943e11c03b10c50fd1dbf34ccfefc",
+        "local_blob_sha": "b6a18af4e52943e11c03b10c50fd1dbf34ccfefc",
+        "status": "identical"
+      },
+      {
+        "source_path": "eslint.config.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/eslint.config.js",
+        "upstream_blob_sha": "59e04ae4365764043f6d504f17082bbc7c2ca1e9",
+        "local_blob_sha": "59e04ae4365764043f6d504f17082bbc7c2ca1e9",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/README.md",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/README.md",
+        "upstream_blob_sha": "722032643722654f09900d65be3cf9fa7f6e9f4d",
+        "local_blob_sha": "49daa483b715b200f17a9a42544f2830215b3861",
+        "status": "adapted"
+      },
+      {
+        "source_path": "lab/body.html",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/body.html",
+        "upstream_blob_sha": "c4e9a2a3e521c90f694cecb6d8c958bbe8d6a411",
+        "local_blob_sha": "c4e9a2a3e521c90f694cecb6d8c958bbe8d6a411",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/body.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/body.js",
+        "upstream_blob_sha": "70ddf69109febe4d2f328fd8d9a31517bd6a0bfa",
+        "local_blob_sha": "70ddf69109febe4d2f328fd8d9a31517bd6a0bfa",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/face.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/face.js",
+        "upstream_blob_sha": "698f165d71a6d9ee6c15ff1d2a1af413d9bc6fdf",
+        "local_blob_sha": "698f165d71a6d9ee6c15ff1d2a1af413d9bc6fdf",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/index.html",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/index.html",
+        "upstream_blob_sha": "1584436a6d57f27c0d5dcfe26c50baf08feae7ba",
+        "local_blob_sha": "1584436a6d57f27c0d5dcfe26c50baf08feae7ba",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/lab.css",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/lab.css",
+        "upstream_blob_sha": "85091d58a0dc1c297f910a248194b1832bd11cb9",
+        "local_blob_sha": "85091d58a0dc1c297f910a248194b1832bd11cb9",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/measure.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/measure.js",
+        "upstream_blob_sha": "873b0bf5fea9a35f74b599d129c19d694535180e",
+        "local_blob_sha": "873b0bf5fea9a35f74b599d129c19d694535180e",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/sheet.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/sheet.js",
+        "upstream_blob_sha": "67a23b13ce3bd6f2b6f305f8a5fa1bb80328e49c",
+        "local_blob_sha": "67a23b13ce3bd6f2b6f305f8a5fa1bb80328e49c",
+        "status": "identical"
+      },
+      {
+        "source_path": "lab/stage.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/stage.js",
+        "upstream_blob_sha": "70934ef9a4e9fe34c68cc5308c6f24f635c6a0f3",
+        "local_blob_sha": "2475271d73500215f2ba1c65a013893447c59ca0",
+        "status": "adapted"
+      },
+      {
+        "source_path": "lab/vite.config.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/lab/vite.config.js",
+        "upstream_blob_sha": "b3f9b4860f6d1e876257118cbd937549aedb1fab",
+        "local_blob_sha": "2646d4355dace4e05e17fa33851ed4270a1811ae",
+        "status": "adapted"
+      },
+      {
+        "source_path": "package.json",
+        "local_path": "modules/avatar3d/vendor/motion-engine/package.json",
+        "upstream_blob_sha": "d247fda2b7855b7c93356fb385eb2355df396cee",
+        "local_blob_sha": "b421a186dcb2470f3c7938428f09aed9e8d3fdfa",
+        "status": "adapted"
+      },
+      {
+        "source_path": "src/adapter.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/adapter.js",
+        "upstream_blob_sha": "b96be6ab8410d74bc185e83fd3f004315fcb79d6",
+        "local_blob_sha": "b96be6ab8410d74bc185e83fd3f004315fcb79d6",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/body.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/body.js",
+        "upstream_blob_sha": "4e6087da114ac6207e0f14984da6d3559f50305f",
+        "local_blob_sha": "4e6087da114ac6207e0f14984da6d3559f50305f",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/director.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/director.js",
+        "upstream_blob_sha": "537e836ad4a5075fea5cf59f5c7ccb8055ff1a05",
+        "local_blob_sha": "537e836ad4a5075fea5cf59f5c7ccb8055ff1a05",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/face.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/face.js",
+        "upstream_blob_sha": "bc1eda182e1c3bad87b42400bfa093d2d668eadd",
+        "local_blob_sha": "bc1eda182e1c3bad87b42400bfa093d2d668eadd",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/facs.json",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/facs.json",
+        "upstream_blob_sha": "118602db582a7c1ccdd7317f51f10bf717e1a212",
+        "local_blob_sha": "118602db582a7c1ccdd7317f51f10bf717e1a212",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/gestures.json",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/gestures.json",
+        "upstream_blob_sha": "8a931e220a0d6ba15dd0aca10c76e68415ea9fd8",
+        "local_blob_sha": "8a931e220a0d6ba15dd0aca10c76e68415ea9fd8",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/index.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/index.js",
+        "upstream_blob_sha": "876274b3beb8dfd1ae74dc70d5ffc3299ca02b60",
+        "local_blob_sha": "876274b3beb8dfd1ae74dc70d5ffc3299ca02b60",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/segmenter.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/segmenter.js",
+        "upstream_blob_sha": "3b4e15fe6a206dceaca1fde3d60c1752b881efb4",
+        "local_blob_sha": "3b4e15fe6a206dceaca1fde3d60c1752b881efb4",
+        "status": "identical"
+      },
+      {
+        "source_path": "src/systemone.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/src/systemone.js",
+        "upstream_blob_sha": "e1d99587ebbbe5af41f5aa2d464d4cdd507ec04c",
+        "local_blob_sha": "e1d99587ebbbe5af41f5aa2d464d4cdd507ec04c",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/adapter.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/adapter.test.js",
+        "upstream_blob_sha": "bc17a251307e851eeccdf96d7708921013773985",
+        "local_blob_sha": "bc17a251307e851eeccdf96d7708921013773985",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/body.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/body.test.js",
+        "upstream_blob_sha": "bd603cbbc3b9b34fa89ef352e403a39d1d8e6cfa",
+        "local_blob_sha": "bd603cbbc3b9b34fa89ef352e403a39d1d8e6cfa",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/director.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/director.test.js",
+        "upstream_blob_sha": "9469cd6a1ec744a9f16b8d9c56230b664988bcb8",
+        "local_blob_sha": "9469cd6a1ec744a9f16b8d9c56230b664988bcb8",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/face.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/face.test.js",
+        "upstream_blob_sha": "84b555fce4b49d7c82ee1204fb0d889a839edb17",
+        "local_blob_sha": "84b555fce4b49d7c82ee1204fb0d889a839edb17",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/facs.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/facs.test.js",
+        "upstream_blob_sha": "668073dc331839981347b90b7716435bd1e26149",
+        "local_blob_sha": "668073dc331839981347b90b7716435bd1e26149",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/index.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/index.test.js",
+        "upstream_blob_sha": "e2b3c510e6f17cf01a3369ec55ee00b3a43db02d",
+        "local_blob_sha": "e2b3c510e6f17cf01a3369ec55ee00b3a43db02d",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/segmenter.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/segmenter.test.js",
+        "upstream_blob_sha": "3247265e1ffd3e24c0f853d5b04afa87cda44d7f",
+        "local_blob_sha": "3247265e1ffd3e24c0f853d5b04afa87cda44d7f",
+        "status": "identical"
+      },
+      {
+        "source_path": "test/systemone.test.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/test/systemone.test.js",
+        "upstream_blob_sha": "a75d9a7e834653cffb1ee8e2c6b28f9f094a8a8f",
+        "local_blob_sha": "a75d9a7e834653cffb1ee8e2c6b28f9f094a8a8f",
+        "status": "identical"
+      },
+      {
+        "source_path": "tsconfig.json",
+        "local_path": "modules/avatar3d/vendor/motion-engine/tsconfig.json",
+        "upstream_blob_sha": "1eaf4fbef360e90bd816471bdc6a232a55bc98f1",
+        "local_blob_sha": "1eaf4fbef360e90bd816471bdc6a232a55bc98f1",
+        "status": "identical"
+      },
+      {
+        "source_path": "types/adapter.d.ts",
+        "local_path": "modules/avatar3d/vendor/motion-engine/types/adapter.d.ts",
+        "upstream_blob_sha": "cb0ff5c3b541f646105198ee23ac0fc3d805023e",
+        "local_blob_sha": "cb0ff5c3b541f646105198ee23ac0fc3d805023e",
+        "status": "identical"
+      },
+      {
+        "source_path": "types/body.d.ts",
+        "local_path": "modules/avatar3d/vendor/motion-engine/types/body.d.ts",
+        "upstream_blob_sha": "42d0f6fa64992b43d56cf7cfb038d93eefc722c0",
+        "local_blob_sha": "42d0f6fa64992b43d56cf7cfb038d93eefc722c0",
+        "status": "identical"
+      },
+      {
+        "source_path": "types/director.d.ts",
+        "local_path": "modules/avatar3d/vendor/motion-engine/types/director.d.ts",
+        "upstream_blob_sha": "89ea7f2b5c3f59759079d5b62f12505d7364b7ff",
+        "local_blob_sha": "89ea7f2b5c3f59759079d5b62f12505d7364b7ff",
+        "status": "identical"
+      },
+      {
+        "source_path": "types/face.d.ts",
+        "local_path": "modules/avatar3d/vendor/motion-engine/types/face.d.ts",
+        "upstream_blob_sha": "94e158d6fd887c5c687401f065606afc6074b15b",
+        "local_blob_sha": "94e158d6fd887c5c687401f065606afc6074b15b",
+        "status": "identical"
+      },
+      {
+        "source_path": "types/index.d.ts",
+        "local_path": "modules/avatar3d/vendor/motion-engine/types/index.d.ts",
+        "upstream_blob_sha": "dc8e02830bc0fe3ff869922158bb0c8f367adbb2",
+        "local_blob_sha": "dc8e02830bc0fe3ff869922158bb0c8f367adbb2",
+        "status": "identical"
+      },
+      {
+        "source_path": "types/segmenter.d.ts",
+        "local_path": "modules/avatar3d/vendor/motion-engine/types/segmenter.d.ts",
+        "upstream_blob_sha": "cb0ff5c3b541f646105198ee23ac0fc3d805023e",
+        "local_blob_sha": "cb0ff5c3b541f646105198ee23ac0fc3d805023e",
+        "status": "identical"
+      },
+      {
+        "source_path": "types/systemone.d.ts",
+        "local_path": "modules/avatar3d/vendor/motion-engine/types/systemone.d.ts",
+        "upstream_blob_sha": "0aebe38981599149a771bca6ce83070ad5bfc3be",
+        "local_blob_sha": "0aebe38981599149a771bca6ce83070ad5bfc3be",
+        "status": "identical"
+      },
+      {
+        "source_path": "vitest.config.js",
+        "local_path": "modules/avatar3d/vendor/motion-engine/vitest.config.js",
+        "upstream_blob_sha": "db8fc65249e145522f668b900c4a8bca60129374",
+        "local_blob_sha": "db8fc65249e145522f668b900c4a8bca60129374",
+        "status": "identical"
+      }
+    ],
+    "notes": [
+      "Original src, tests, declarations, license, README, and dev configs copied byte-for-byte except listed adaptations.",
+      "Original face/body calibration lab copied; stage.js adapted to use a user-owned local GLB without remote Draco/CDN.",
+      "lab/vite.config.js adapted to loopback-only serving, a local model directory and local Vite dependency resolution.",
+      "package.json adapted to resolve TalkingHead from ../talkinghead instead of fetching GitHub.",
+      "lab/README.md adapted with VEIO-local model path and npm run lab:motion command; original upstream file is referenced by source SHA."
+    ]
+  },
+  "excluded_assets": [
+    {
+      "path": "avatars/brunette.glb",
+      "source": "TalkingHead v1.7.0",
+      "reason": "Upstream documents CC BY-NC 4.0; not suitable for general/commercial VEIO redistribution."
+    },
+    {
+      "path": "demo/public/female_1.glb",
+      "source": "MotionEngine v2.3.2",
+      "reason": "Upstream documents CC BY-NC-SA 4.0; excluded from VEIO."
+    },
+    {
+      "path": "animations/walking.fbx and poses/dance.fbx",
+      "source": "TalkingHead v1.7.0",
+      "reason": "Upstream README states raw Mixamo animation/pose files have distribution restrictions; excluded."
+    },
+    {
+      "path": "audio/* and fonts/*",
+      "source": "TalkingHead v1.7.0",
+      "reason": "Not required by the local renderer path; omitted rather than importing unrelated samples."
+    }
+  ],
+  "runtime_requirements": {
+    "node": ">=22",
+    "javascript": "Three.js 0.180.0, Vite 8.3.4, Vitest 5.0.5",
+    "python_optional": "PySide6-WebEngine>=6.10,<7.0",
+    "model": "User-owned/licensed Mixamo-compatible GLB with ARKit facial morph targets and 15 Oculus visemes."
+  },
+  "talkinghead_v1_8_2_model_preparation": {
+    "repository": "https://github.com/met4citizen/TalkingHead",
+    "tag": "v1.8.2",
+    "commit": "46b32ee539c41eb7c6b41fcfc74ae030d1b800a7",
+    "license": "MIT",
+    "reused_license": {
+      "source_path": "LICENSE",
+      "local_path": "modules/avatar3d/vendor/talkinghead/LICENSE",
+      "upstream_blob_sha": "183221df3d801fc7f1a4d03682a186ccfdbceab3",
+      "local_blob_sha": "183221df3d801fc7f1a4d03682a186ccfdbceab3",
+      "status": "reused_existing_mit_license"
+    },
+    "files": [
+      {
+        "source_path": "blender/VRoid/rename-vroid-bones.py",
+        "local_path": "modules/avatar3d/tools/blender/vroid/rename-vroid-bones.py",
+        "upstream_blob_sha": "890a296787a6f96e8f61c0c5f357052e20e60d0f",
+        "local_blob_sha": "890a296787a6f96e8f61c0c5f357052e20e60d0f",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/VRoid/build-vroid-eyes.py",
+        "local_path": "modules/avatar3d/tools/blender/vroid/build-vroid-eyes.py",
+        "upstream_blob_sha": "2aff5218039f40674124a9e88886fd10b5e37228",
+        "local_blob_sha": "2aff5218039f40674124a9e88886fd10b5e37228",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/VRoid/build-vroid-shapekeys.py",
+        "local_path": "modules/avatar3d/tools/blender/vroid/build-vroid-shapekeys.py",
+        "upstream_blob_sha": "a23ee4a3c662293bec1970fa830d1247ac873b77",
+        "local_blob_sha": "a23ee4a3c662293bec1970fa830d1247ac873b77",
+        "status": "identical"
+      },
+      {
+        "source_path": "blender/MPFB/talkinghead-addon.py",
+        "local_path": "modules/avatar3d/tools/blender/talkinghead-addon.py",
+        "upstream_blob_sha": "aeee33ce05f5f717bc6d66850e31fa522a1541a0",
+        "local_blob_sha": "55788cb5607ec6147bddb492dcf4a9c359dd149c",
+        "status": "adapted_for_transactional_safety"
+      },
+      {
+        "source_path": "blender/VRoid/VROID.md",
+        "local_path": "modules/avatar3d/tools/blender/vroid/README.md",
+        "upstream_blob_sha": "8f33eae5bed5369df2e7902fe8f6a4fa3e4cca68",
+        "local_blob_sha": "2de852f11fbeb5b71c939cdb931e3f99306f9add",
+        "status": "adapted_for_veio"
+      }
+    ],
+    "notes": [
+      "Four original Blender source files copied byte-for-byte and verified by Git blob SHA.",
+      "The VRoid guide was adapted to VEIO's local paths and current pinned runtime; its upstream source is recorded above.",
+      "This adds optional Blender model-preparation tools only; no VEIO runtime dependency or Three.js upgrade.",
+      "The upstream shape-key builder documents several unfinished ARKit mappings and has OVERRIDE=true; the adapted guide warns about placeholder keys and destructive overwrite behavior.",
+      "Meshopt compression is intentionally not recommended while VEIO remains on TalkingHead v1.7.0.",
+      "The bundled Blender add-on adapts its apply_modifiers helper from przemir/ApplyModifierForObjectWithShapeKeys; its separate full MIT notice is retained under THIRD_PARTY_LICENSES.",
+      "The TalkingHead Blender add-on keeps its upstream source hash in the manifest, but the local apply-modifiers operator is adapted to process a temporary object copy, propagate conversion failures, clean up temporary objects, and commit the converted mesh only after success."
+    ],
+    "additional_embedded_components": [
+      {
+        "repository": "https://github.com/przemir/ApplyModifierForObjectWithShapeKeys",
+        "ref": "master",
+        "source_file": "ApplyModifierForObjectWithShapeKeys.py",
+        "source_license_path": "LICENSE",
+        "source_license_blob_sha": "2cd22414d4f3c8f168c044da1718588e1dcc456f",
+        "local_license_path": "THIRD_PARTY_LICENSES/ApplyModifierForObjectWithShapeKeys-MIT.txt",
+        "local_license_blob_sha": "2cd22414d4f3c8f168c044da1718588e1dcc456f",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2015 Przemysław Bągard",
+        "adapted_in": "modules/avatar3d/tools/blender/talkinghead-addon.py",
+        "adapted_function": "apply_modifiers",
+        "status": "adapted_helper_notice_preserved"
+      }
+    ]
+  }
+}

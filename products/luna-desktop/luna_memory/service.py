@@ -67,6 +67,10 @@ class MemoryService:
             "corrections", "التصحيحات", "lok_data/corrections.json",
             contains_personal=True, exportable=True,
         ))
+        self.data_control.register_category(DataCategory(
+            "knowledge_base", "قاعدة المعرفة الحالية", "knowledge.db",
+            contains_personal=True, exportable=True,
+        ))
 
     def allowed(self) -> bool:
         try:
@@ -199,10 +203,30 @@ class MemoryService:
     def export_to(self, destination: str | Path) -> Path:
         target = Path(destination).expanduser()
         target.parent.mkdir(parents=True, exist_ok=True)
+        knowledge_export = []
+        if self._knowledge_base_provider is not None:
+            temporary_kb = None
+            try:
+                kb = self._knowledge_base_provider()
+                store = getattr(kb, "_store", None)
+                if store is not None and callable(getattr(store, "export_json", None)):
+                    fd_kb, temporary_kb = tempfile.mkstemp(prefix=".luna-kb-", suffix=".json", dir=str(target.parent))
+                    os.close(fd_kb)
+                    store.export_json(temporary_kb)
+                    knowledge_export = json.loads(Path(temporary_kb).read_text(encoding="utf-8"))
+            except Exception:
+                knowledge_export = []
+            finally:
+                if temporary_kb:
+                    try:
+                        Path(temporary_kb).unlink(missing_ok=True)
+                    except OSError:
+                        pass
         payload = {
             "schema_version": 1,
             "backend": self.backend_status(),
             "semantic": getattr(self.backend, "export_items", lambda **_: [])(limit=1000),
+            "knowledge_base": knowledge_export,
             "daily_report": self.daily.report(30),
             "daily_preferences": self.daily.preferences_text(),
             "corrections": self.corrections.to_memory_records(limit=200),
@@ -245,9 +269,12 @@ class MemoryService:
     def _delete_categories(self, categories: list[str]) -> str:
         removed = []
         if "semantic" in categories:
-            for item in self.list_items(limit=1000):
-                if self.delete_item(str(item.get("id", ""))):
-                    removed.append("semantic:" + str(item.get("id")))
+            method = getattr(self.backend, "delete_item", None)
+            if callable(method):
+                for item in self.list_items(limit=1000):
+                    item_id = str(item.get("id", ""))
+                    if item_id and method(item_id):
+                        removed.append("semantic:" + item_id)
         if "daily" in categories:
             path = self.daily.path
             if path.is_symlink():
@@ -259,4 +286,10 @@ class MemoryService:
             self.corrections._pairs.clear()
             self.corrections.save()
             removed.append("corrections")
+        if "knowledge_base" in categories and self._knowledge_base_provider is not None:
+            kb = self._knowledge_base_provider()
+            store = getattr(kb, "_store", None)
+            if store is not None:
+                store.delete_all(confirm=True)
+                removed.append("knowledge_base")
         return "تم تنفيذ الحذف المؤكد للفئات: " + ", ".join(removed)
